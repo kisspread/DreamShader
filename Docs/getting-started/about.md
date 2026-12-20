@@ -9,8 +9,8 @@ generation, caching, diagnostics, decompilation and editor integration are the p
 
 | | |
 | --- | --- |
-| Version | `2.2.0` — descriptor `Version` `220`, `IsBetaVersion` `false` |
-| Engines | Unreal Engine `5.3` – `5.8`, Win64; Custom Pass needs `5.8` — see [Engine support](#engine-support) for what `2.2.0` was verified against |
+| Version | `2.3.0` — descriptor `Version` `230`, `IsBetaVersion` `false` |
+| Engines | Unreal Engine `5.3` – `5.8`, Win64; Custom Pass needs `5.8` — see [Engine support](#engine-support) for what `2.3.0` was verified against |
 | Modules | `DreamShaderLang`, `DreamShader`, `DreamShaderPass` (Runtime), `DreamShaderCompiler`, `DreamShaderEditor` (Editor) |
 | Source files | `.dss` 2.0 compilation unit · `.dsi` material instance · `.dsp` Custom Pass pipeline · `.dsm` 1.x material · `.dsf` 1.x function · `.dsh` header |
 | Plugin dependencies | `WebSocketNetworking`, `SQLiteCore` |
@@ -33,7 +33,7 @@ part into text:
 | 1.x sources need upgrading | `dsc migrate` rewrites them as `.dss`, proving the same graph before it writes (since 2.0.0) |
 | Generated assets cannot be traced to a source | `DreamShader.SourceFile` and `DreamShader.SourceHash` are written to package metadata |
 | A rebuild silently overwrites a hand-edited asset | the output digest `DreamShader.OutputDigest` stops the rebuild and offers Revert / Adopt / Detach (since 1.8.0) |
-| A plugin wants to ship its own material sources | every enabled plugin with a `DShader` folder contributes a source root (since 1.6.0) |
+| A plugin wants to ship its own material sources | every enabled plugin with a `DreamSource/Shader` folder contributes a source root (since 1.6.0) |
 | You want real expressions and control flow in the graph | `.dss`: HLSL with declarations, one asset per `export` (since 2.0.0) |
 | Material instances are clicked together in a panel | `.dsi`: the parent and the overrides as text (since 2.0.0) |
 | You want render passes the engine does not have — outline masks, blurs, screen-space effects, compute writing data textures | `.dsp` Custom Pass pipelines, without changing the engine (since 2.1.0), on (since UE 5.8) |
@@ -69,7 +69,7 @@ no asset. Generation is the opposite — editor-only, game-thread-only, built on
 
 ## Engine support
 
-`2.2.0` was verified with a single-plugin `RunUAT BuildPlugin` on Win64 against `5.5`, `5.6` and `5.8`. `5.7` was last
+`2.3.0` was verified with a single-plugin `RunUAT BuildPlugin` on Win64 against `5.5`, `5.6` and `5.8`. `5.7` was last
 verified at `1.8.0`: every engine gate added since asks the engine's own headers or types rather than its version
 number, so 5.7 needs no answer of its own. `5.3` and `5.4` are source-compatible, but a recent MSVC toolchain does not
 build those engines — the failure is in engine headers, before plugin code is reached; see
@@ -92,8 +92,8 @@ See [Limitations](../diagnostics/limitations.md#engine-version-boundaries).
 
 ## Who implements what
 
-DreamShader is really two separate products that talk through files under `<Project>/Saved/DreamShader/Bridge/` and a
-local loopback WebSocket.
+DreamShader is really two separate products that talk through `<Project>/Intermediate/DreamSource/shader.db`, files under
+`<Project>/Intermediate/DreamSource/Shader/Bridge/` and a local loopback WebSocket.
 
 | Capability | Implemented by |
 | --- | --- |
@@ -101,13 +101,13 @@ local loopback WebSocket.
 | Menus, toolbar, context menus, the Material Content Browser tab | the Unreal plugin |
 | Preview rendering and PNG frames | the Unreal plugin |
 | The Custom Pass runtime | the Unreal plugin (`DreamShaderPass`) |
-| Creating `DShader/Packages`, `import` / `#include` resolution, compile exclusions | the Unreal plugin |
+| Creating `DreamSource/Shader/Packages`, `import` / `#include` resolution, compile exclusions | the Unreal plugin |
 | Highlighting, completion, hover, navigation, local diagnostics | the editor extension |
 | Preview camera controls and frame acknowledgement | the editor extension |
 | `dreamshader.package.json`, `dreamshader.lock.json`, install / update / store | the editor extension |
 
 The plugin's C++ never reads either package file. A package resolves only because its files sit under
-`DShader/Packages`.
+`DreamSource/Shader/Packages`.
 
 ## Repositories
 
@@ -126,4 +126,4 @@ store are documented in the extension repository, not here.
 - [Your first material](first-material.md) — write a `.dss` and find it
 - [Daily workflow](workflow.md) — the compile loop
 - [Custom Pass](../language-v2/passes.md) — `.dsp` pipelines
-- [Changelog](../changelog/dreamshader.md) — what changed in `2.2.0`
+- [Changelog](../changelog/dreamshader.md) — what changed in `2.3.0`

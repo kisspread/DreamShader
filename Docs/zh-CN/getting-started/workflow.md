@@ -9,7 +9,7 @@ description: 保存、防抖与生成这个循环——什么会触发重建、�
 
 ## 这个循环
 
-1. 编辑 `DShader/` 下的一个源文件——一个 `.dss`、`.dsi`、`.dsp`、`.dsm`、`.dsf` 或 `.dsh`。
+1. 编辑 `DreamSource/Shader/` 下的一个源文件——一个 `.dss`、`.dsi`、`.dsp`、`.dsm`、`.dsf` 或 `.dsh`。
 2. 先修复编辑器扩展在本地报告的问题——语法、未知标识符、错误的导入。
 3. **保存。** 源目录监视器发现变化。
 4. 一个防抖计时器等待 *Save Debounce Seconds*——默认 `0.25`，钳制到 `[0.05, 10.0]`——因此连续多次保存只触发一次编译。
@@ -101,7 +101,7 @@ Compiled .../Helpers.dsm; it declares no material and no exported function, so n
 | 修改 *Preprocessor Defines* 中的一个值 | 只使读取该名字的源文件失效 |
 | 调整空白、编辑注释 | 也会失效 —— 比较的是文本，不是语义 |
 | 移动项目，或在别处检出同一仓库 | 什么都不失效 —— 路径按项目相对存储（自 2.1.1 起） |
-| 升级插件 | 每个资产重建一次 —— 版本在构建键里；2.2.0 的键格式是 `DSK7`，与 2.1.2 相同 |
+| 升级插件 | 每个资产重建一次——版本在构建键里；2.3.0 的键格式是 `DSK7`，与 2.1.2 和 2.2.0 相同 |
 | 重命名源文件 | 存储的路径不再匹配，因此不会跳过任何东西 |
 
 要通过非强制触发方式强制重建，请修改源文本或删除生成的资产。*Recompile DSM* 和 commandlet 的 `-Force` 会越过构建键。见 [重新生成 ▸ 构建键](../generation/caching.md)。
@@ -133,7 +133,7 @@ DreamShader 还会拒绝覆盖不是它生成的资产：目标路径上存在�
 每条诊断都带有 `DSHnnnn` 代码，并报告在其所指构造的行和列处：
 
 ```text
-I:/MyProject/DShader/Materials/M_Minimal.dss(8,24): DSH4200: 'Tnt' is not declared; did you mean 'Tint'? Names are case-sensitive.
+I:/MyProject/DreamSource/Shader/Materials/M_Minimal.dss(8,24): DSH4200: 'Tnt' is not declared; did you mean 'Tint'? Names are case-sensitive.
 ```
 
 | 位置 | 显示内容 |
@@ -148,7 +148,7 @@ I:/MyProject/DShader/Materials/M_Minimal.dss(8,24): DSH4200: 'Tnt' is not declar
 
 ## 迁移现有材质
 
-在 Content Browser 中右键单击 `UMaterial`、`UMaterialFunction` 或材质实例，然后使用 *DreamShader ▸ Export .dss* / *Export .dsi*（1.x 文本使用 *Export Legacy .dsm / .dsf*）。输出会落在 `DShader/Decompiled/` 下并自动打开；反编译器无法表述的内容会列在文件顶部，每项都带有其代码。把它当作初稿 —— 在采用为源文件之前，先整理好命名、helper 分层与 include。参见[反编译器](../tools/decompiler.md)。
+在 Content Browser 中右键单击 `UMaterial`、`UMaterialFunction` 或材质实例，然后使用 *DreamShader ▸ Export .dss* / *Export .dsi*（1.x 文本使用 *Export Legacy .dsm / .dsf*）。输出会落在 `DreamSource/Shader/Decompiled/` 下并自动打开；反编译器无法表述的内容会列在文件顶部，每项都带有其代码。把它当作初稿——在采用为源文件之前，先整理好命名、helper 分层与 include。参见[反编译器](../tools/decompiler.md)。
 
 现有的 `.dsm` / `.dsf` 文件会由 [`dsc migrate`](../tools/migrate.md) 重写为 `.dss`，它在写入之前会证明两者构建出相同的图。
 

@@ -136,11 +136,12 @@ looks wrong.
 The symbol index could not be written: {0}.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:816`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:817`
 <!-- generated:end DSH9023 -->
 
 **Cause.** `index` could not create its output directory or write the index file. The default
-directory is `<Project>/Saved/DreamShader/Index`.
+is the `source_index` table of `<Project>/Intermediate/DreamSource/shader.db`; with `-Out=<dir>`, files under
+that directory.
 
 **Fix.** As DSH9022.
 
@@ -155,12 +156,12 @@ directory is `<Project>/Saved/DreamShader/Index`.
 The builtin catalog manifest could not be written: {0}.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1353`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1354`
 <!-- generated:end DSH9024 -->
 
-**Cause.** `export-catalog` could not create its directory or write the manifest. The default path is
-`<Project>/Saved/DreamShader/Bridge/dreamshader-builtin-catalog.json`, beside the other bridge
-manifests.
+**Cause.** `export-catalog` could not create its directory or write the manifest. Without `-Out` it
+is the `builtin-catalog` document of `<Project>/Intermediate/DreamSource/shader.db`, beside the other bridge
+manifests; with `-Out=<file>`, that file.
 
 **Fix.** As DSH9022. If the bridge is running, the directory certainly exists, so this points at a
 lock or at a read-only `Saved/`.
@@ -176,7 +177,7 @@ lock or at a read-only `Saved/`.
 The builtin catalog came back empty, so '{0}' describes no expression at all. Reflection found no UMaterialExpression classes, which normally means the Engine module is not loaded.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1367`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1368`
 <!-- generated:end DSH9025 -->
 
 **Cause.** The manifest was written and describes no expression at all. A language service that binds
@@ -198,7 +199,7 @@ The cause is the same as DSH8297's: reflection found no `UMaterialExpression` su
 '{0}' is not a shader platform this engine knows. Write SM6, SM5, ES3_1, or a shader format name such as PCD3D_SM6.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:438`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:435`
 <!-- generated:end DSH9026 -->
 
 **Cause.** `-Platform=` named something this engine has no shader platform for. The accepted
@@ -221,7 +222,7 @@ separated: `-Platform=SM6,SM5`.
 '{0}' is not a material quality level. Write Low, Medium, High or Epic.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:455`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:452`
 <!-- generated:end DSH9027 -->
 
 **Cause.** `-Quality=` named something that is not a material quality level. There are four: `Low`,
@@ -241,7 +242,7 @@ current scalability level, which is what an editor shows.
 Shader compilation for '{0}' did not finish within {1} seconds per material. A compile that never finishes is usually a dynamic loop or a texture read whose mip cannot be resolved in a divergent branch; move it into a '@custom' body with an explicit SampleLevel.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:791`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:788`
 <!-- generated:end DSH9028 -->
 
 **Cause.** Shader compilation did not finish within the timeout — 120 seconds per material by
@@ -268,7 +269,7 @@ rather than `Tex.Sample(UV)`.
 [{0} / {1}] {2}
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:692`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:689`
 <!-- generated:end DSH9029 -->
 
 **Cause.** The shader compiler rejected the generated HLSL. The message is the compiler's own text,
@@ -442,7 +443,7 @@ each does not overwrite the last.
 '{0}' produced no material, so there are no shaders to compile; a function library is checked by the material that calls it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:571`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:568`
 <!-- generated:end DSH9037 -->
 
 **Cause.** Informational. `check -Shaders` was run on a source that produces no material — a file of
@@ -462,7 +463,7 @@ of its own, it is compiled as part of every material that calls it.
 Shader errors cannot be read in this configuration: '-nullrhi' switches the rendering shader maps off, and no cook target platform matched the requested platforms. Re-run without '-nullrhi', or pass a '-Platform=' an active target platform supports.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:800`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:797`
 <!-- generated:end DSH9038 -->
 
 **Cause.** `check -Shaders` ran in a configuration where no compile error can be read. `-nullrhi`
@@ -489,7 +490,7 @@ platforms supports.
 %s: DSH9039: the DreamShader 2.0 pipeline failed without raising a diagnostic.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1398`
+**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1404`
 <!-- generated:end DSH9039 -->
 
 **Cause.** Internal invariant. The 2.0 pipeline returned failure without putting a single error in
@@ -611,7 +612,7 @@ when formatted again. Nothing was written. This is a fault of the formatter, nev
 '{0}' could not be read, so it was not formatted.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:926`, `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:970`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:927`, `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:971`
 <!-- generated:end DSH9045 -->
 
 **Cause.** `dsc fmt` could not read a source, or could not write the formatted text back. A file
@@ -631,7 +632,7 @@ second.
 '{0}' is not in the formatter's layout; 'dsc fmt' would rewrite it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:960`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:961`
 <!-- generated:end DSH9046 -->
 
 **Cause.** `dsc fmt -Check` found a file that `fmt` would rewrite. `-Check` writes nothing and fails
@@ -650,7 +651,7 @@ the run, which is the form for CI.
 The list of generated assets could not be written: {0}.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1313`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1314`
 <!-- generated:end DSH9047 -->
 
 **Cause.** `dsc list-generated -Out` could not write the list. The message carries the file system's
@@ -670,7 +671,7 @@ reason.
 '-As={0}' is no list format; the four are Packages, Files, GitIgnore and Json.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1103`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1104`
 <!-- generated:end DSH9048 -->
 
 **Cause.** `dsc list-generated -As` (`-ListAs` in `dsc.ps1`) was given something other than the four
@@ -690,7 +691,7 @@ ignore block, `Json` for everything.
 {0} generated asset(s) lie outside the project directory -- an engine plugin's content -- and have no project-relative path; '-As=Packages' or '-As=Json' lists them.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1301`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1302`
 <!-- generated:end DSH9049 -->
 
 **Cause.** Some generated assets lie outside the project directory -- the content of a plugin
@@ -711,7 +712,7 @@ belong in that plugin's repository.
 reveal-node needs a non-empty 'file' and a 'line' of 1 or more; got file '{File}' and line {Line}.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:885`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:876`
 <!-- generated:end DSH9050 -->
 
 **Cause.** A `reveal-node` request reached the bridge without the two fields it is made of: `file`
@@ -734,7 +735,7 @@ before sending.
 No asset loaded in this editor was generated from '{File}', so there is no graph to reveal a node in; compile the file first, or open one of its assets once so the editor knows about it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:908`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:899`
 <!-- generated:end DSH9051 -->
 
 **Cause.** Nothing currently loaded in the editor carries `DreamShader.SourceFile` metadata naming
@@ -759,7 +760,7 @@ there is nothing to reveal and the request is aimed at the wrong file.
 The {Count} asset(s) generated from '{File}' carry no DreamShader.SourceSpans metadata, so no node on them can be located; they predate node navigation -- rebuild them with -Force.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:944`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:935`
 <!-- generated:end DSH9052 -->
 
 **Cause.** Assets generated from that source were found, but none of them carries a
@@ -782,7 +783,7 @@ emitter and gets the table too; only an asset the 1.x generator left behind answ
 The DreamShader.SourceSpans metadata of '{Asset}' is not a JSON object, so no node on it can be mapped back to a source line; rebuild the asset from its source.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:387`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:378`
 <!-- generated:end DSH9053 -->
 
 **Cause.** The asset's `DreamShader.SourceSpans` metadata is present but is not a JSON object — it
@@ -804,7 +805,7 @@ that stamps package metadata on generated assets.
 No node generated from '{File}' has a source span on line {Line}; the line produced no graph node (a declaration, a comment, or a statement that folded away).
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:953`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:944`
 <!-- generated:end DSH9054 -->
 
 **Cause.** The table was read and the file matched, but no node's span starts on that line, is
@@ -828,7 +829,7 @@ a repeated expression has no node of its own and answers this.
 The material editor would not open for '{Asset}', so the node could not be revealed.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1003`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:994`
 <!-- generated:end DSH9055 -->
 
 **Cause.** `UAssetEditorSubsystem::OpenEditorForAsset` was called for the asset and no editor came
@@ -851,7 +852,7 @@ Ephemeral base has no editor until it exists as an asset.
 '{Asset}' opened in an editor that is not the material editor, which has no node graph to select in; only a node of a Material or a Material Function can be revealed.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1009`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1000`
 <!-- generated:end DSH9056 -->
 
 **Cause.** An editor opened for the asset, but not the material editor — so there is no node graph
@@ -877,7 +878,7 @@ fires, the asset's class and its metadata disagree; rebuild it from source with 
 The expression {Guid} recorded for line {Line} is not in '{Asset}' any more, so the node could not be selected; the asset changed since it was generated -- rebuild it from its source.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1017`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1008`
 <!-- generated:end DSH9057 -->
 
 **Cause.** The span table names an expression GUID that the asset's graph no longer contains. The
@@ -900,7 +901,7 @@ which is the correct outcome for an asset that is no longer generated.
 The source file '{File}' this node was generated from is not on disk any more, so it could not be opened; regenerate the asset, or restore the file.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:588`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:594`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:579`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:585`
 <!-- generated:end DSH9058 -->
 
 **Cause.** *Open Source Line* (or *Open Call Site*) could not put a text editor on the file. Two
@@ -924,7 +925,7 @@ VSCode is discovered.
 The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID and was skipped; that node cannot be navigated to.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:402`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:416`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:440`
+**Raised by** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:393`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:407`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:431`
 <!-- generated:end DSH9059 -->
 
 **Cause.** One row of the `DreamShader.SourceSpans` table could not be read: its key is not a GUID,
@@ -946,7 +947,7 @@ an emitter bug, not an authoring mistake: report it with the asset path, which t
 '{0}' is neither a material nor a material function, so it has no graph to read. A material instance decompiles to a '.dsi'.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3101`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3113`
 <!-- generated:end DSH9060 -->
 
 **Cause.** The asset handed to the 2.0 decompiler is neither a material nor a material function
@@ -967,7 +968,7 @@ routes it to `.dsi` output on its own.
 {0} expression(s) of '{1}' feed no output and are not part of the source; a build would prune them all the same.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2894`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2906`
 <!-- generated:end DSH9061 -->
 
 **Cause.** The graph holds expressions that feed no output: leftovers of editing. A source cannot
@@ -986,7 +987,7 @@ say 'a node nothing reads' -- the compiler would prune it again -- so they are l
 The reroute {0} feeds itself; the pin that reads it is treated as unconnected.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:511`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:605`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:525`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:619`
 <!-- generated:end DSH9062 -->
 
 **Cause.** The graph has a cycle: a Reroute (or named reroute) chain leads back into itself, or a
@@ -1006,7 +1007,7 @@ treats the reroute pin as unconnected and writes a zero for the read that closes
 The named reroute {0} has no declaration; the pin that reads it is treated as unconnected.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1666`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1939`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1975`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:487`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:525`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1679`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1951`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1987`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:501`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:539`
 <!-- generated:end DSH9063 -->
 
 **Cause.** A node reads something that is not there: a NamedRerouteUsage whose declaration no longer
@@ -1031,7 +1032,7 @@ zero, which is what the new material translator reads there.
 {0} calls a material function that is missing; a zero stands in for every value read from it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1419`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1432`
 <!-- generated:end DSH9064 -->
 
 **Cause.** A MaterialFunctionCall node's function asset is missing (deleted, or its plugin is not
@@ -1051,7 +1052,7 @@ zero to keep the rest of the text compilable.
 {0} is of a class the builtin catalog does not list (abstract, deprecated, or from a module loaded after the catalog was built); a zero stands in for every value read from it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2351`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2363`
 <!-- generated:end DSH9065 -->
 
 **Cause.** An expression is of a class the builtin catalog does not list -- abstract, deprecated, or
@@ -1072,7 +1073,7 @@ its catalog (restart after enabling it), then decompile again.
 The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parameter for; it is written as 'bool' and rebuilds as a scalar pin.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1390`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1403`
 <!-- generated:end DSH9066 -->
 
 **Cause.** A function input is of the engine's dynamic `Bool` pin type. The language has `bool`
@@ -1093,7 +1094,7 @@ the asset to StaticBool or Scalar before decompiling.
 {0} carries {1} additional define(s), which a '/// @custom' function cannot declare; the rebuilt node has none. Move them into the body as '#define' lines.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1556`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1569`
 <!-- generated:end DSH9067 -->
 
 **Cause.** A Custom node carries Additional Defines. A `/// @custom` function declares inputs,
@@ -1112,7 +1113,7 @@ outputs and code, and has no directive for defines.
 {0} changes '{1}', which a '///' directive cannot carry; the rebuilt parameter has the default.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1069`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2455`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1083`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2467`
 <!-- generated:end DSH9068 -->
 
 **Cause.** A node changes a property the text cannot carry: on a parameter, one that no `///`
@@ -1135,7 +1136,7 @@ An array of structs is written as the text ImportText reads, without the pins in
 {0} has nothing wired to Value, so it is its {1} branch and nothing else; the rebuilt graph has no switch there.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1793`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2170`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2181`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1806`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2182`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2193`
 <!-- generated:end DSH9069 -->
 
 **Cause.** A StaticSwitch has nothing wired to its `Value` pin, so it always takes the branch its
@@ -1157,7 +1158,7 @@ switch is meant to be switchable.
 {0} has {1} wired input(s) the class does not declare as named pins, so a call cannot connect them; the rebuilt node leaves them unconnected.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2414`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2426`
 <!-- generated:end DSH9070 -->
 
 **Cause.** A node has inputs wired that its class does not declare as named pins (dynamic inputs of
@@ -1179,7 +1180,7 @@ only for a pin whose name is empty, a keyword, or one another pin or argument al
 The input '{0}' of '{1}' has its Preview pin wired. Source says that as a default that is an expression ('float {0} = UE.TexCoord(Index = 1).r'), which the decompiler does not write yet; the rebuilt input previews its number.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1397`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3024`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1410`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3036`
 <!-- generated:end DSH9071 -->
 
 **Cause.** A material function states something about its interface that source does not write yet.
@@ -1202,7 +1203,7 @@ has to be set on the rebuilt asset.
 {0} is read through its output {1}, which is no material attribute the catalog knows; a zero stands in for that read.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1597`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1628`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:695`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:728`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:735`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1610`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1641`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:709`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:742`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:749`
 <!-- generated:end DSH9072 -->
 
 **Cause.** A node is used through something the catalog does not know: a
@@ -1225,7 +1226,7 @@ node in the asset.
 {0} is a StaticSwitchParameter, which the language writes as a '/// @static' uniform and a static branch; the rebuilt graph has those two nodes in its place.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1191`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1329`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1716`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2064`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2227`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1204`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1342`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1729`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2076`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2239`
 <!-- generated:end DSH9073 -->
 
 **Cause.** One engine node the language writes as two, or under another class. A
@@ -1251,7 +1252,7 @@ working: parameter names and static permutations are the same.
 '{0}' reads its attributes as one set, so the {1} individual pin(s) that are also wired are ignored, by the engine and here.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2985`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2997`
 <!-- generated:end DSH9074 -->
 
 **Cause.** A material with *Use Material Attributes* on reads its attributes from the one
@@ -1463,7 +1464,7 @@ declare it `extern`.
 The output '{0}' of '{1}' is not connected to anything; nothing is written to it.
 ```
 
-**Raised by** `Source/DreamShaderLang/Private/Decompile/IRToAst.cpp:1814`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1126`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1149`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1506`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1545`, `Source/DreamShaderLang/Private/Decompile/IRToAstStatements.cpp:204`
+**Raised by** `Source/DreamShaderLang/Private/Decompile/IRToAst.cpp:1814`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1126`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1149`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1502`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1541`, `Source/DreamShaderLang/Private/Decompile/IRToAstStatements.cpp:204`
 <!-- generated:end DSH9084 -->
 
 **Cause.** Something is left at a default because the graph or the language gives nothing to write:
@@ -1831,7 +1832,7 @@ declared under an identifier and carries `/// @name <real name>`.
 DSH9103: The Parent of '{0}' no longer resolves, so the overrides of '{1}' cannot be written back into it: {2}
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:747`
+**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:741`
 <!-- generated:end DSH9103 -->
 
 **Cause.** Adopt (or a tweak action) has to rewrite a `.dsi`, and the file's `Parent` no longer
@@ -1999,7 +2000,7 @@ value.
 '{0}' is in a package's asset folder and no source builds it any more: its package was removed or stopped generating it. Delete it if nothing uses it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1216`
+**Raised by** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1217`
 <!-- generated:end DSH9111 -->
 
 **Cause.** `list-generated -All` found an asset under a package asset root (`/Game/DreamShaderPackages`, `/<Plugin>/DreamShaderPackages`) that no source builds any more: its package was removed, or the package stopped generating it (a function renamed, an annotation taken off). Packages build into these folders only, so the asset is a leftover. Nothing is deleted: a material may still use it.
@@ -2164,7 +2165,7 @@ pipelines no `.dsp` builds are freed — a slot whose recorded `.dsp` is still o
 registry files are rewritten from `Registry.json`.
 
 **Fix.** Nothing, when the project has no pipelines. If it has, the source roots do not reach their
-`.dsp` files: check the *Source Directory* project setting and the plugins' `DShader` folders.
+`.dsp` files: check the *Source Directory* project setting and the plugins' `DreamSource/Shader` (or legacy `DShader`) folders.
 
 ## DSH9208
 
@@ -2246,7 +2247,7 @@ request's output path — has another extension. (`-Format=Legacy`, or an `-Out`
 The pass '{0}' has neither a material nor a shader, so the text names neither, and it does not build until one is given.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:435`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:437`
 <!-- generated:end DSH9211 -->
 
 **Cause.** A fullscreen pass of the pipeline has neither a material nor a shader — the material it named
@@ -2268,7 +2269,7 @@ adopt again — or, after a decompile, write `Material` (or `Shader` and `Entry`
 The pass '{0}' has both a material, '{1}', and a shader, '{2}'; a fullscreen pass names one of the two, and the text keeps the material, which is what the pass draws.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:413`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:415`
 <!-- generated:end DSH9212 -->
 
 **Cause.** A fullscreen pass of the pipeline has both a material and a shader, which only an edit in its
@@ -2288,7 +2289,7 @@ and leaves the shader out. Adopt refuses the pipeline rather than drop the shade
 A layer filter of the pass '{0}' kept no spelling of its layers, so they are written as the project's layer table names its bits today: {1}.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:534`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:536`
 <!-- generated:end DSH9214 -->
 
 **Cause.** Informational. A `Layer(...)` filter term of a mesh pass holds layer bits and none of the
@@ -2309,7 +2310,7 @@ the same bits name other layers now.
 A layer filter of the pass '{0}' selects layer bit(s) {1}, which the project's layer table has no name for; the text cannot say them and leaves them out.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:541`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:543`
 <!-- generated:end DSH9215 -->
 
 **Cause.** A `Layer(...)` filter term of a mesh pass selects layer bits that the project's layer table
@@ -2332,7 +2333,7 @@ then decompile or adopt again.
 '{0}' runs in no kind of view, which a '.dsp' cannot say; the text leaves 'Views' out, and a rebuild runs in {1}.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:834`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:836`
 <!-- generated:end DSH9216 -->
 
 **Cause.** The pipeline runs in no kind of view: its `Views` is empty, which only an edit in its details
@@ -2355,7 +2356,7 @@ decompile or adopt again.
 The pass '{0}' checks its override material for no usage flag at all, which a '.dsp' cannot say; the text leaves 'Usage' out, and a rebuild checks the default set ({1}).
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:584`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:586`
 <!-- generated:end DSH9217 -->
 
 **Cause.** A mesh pass checks its override material for no usage flag at all: its `Usage` is empty, which
@@ -2377,7 +2378,7 @@ else), then decompile or adopt again.
 The parameter '{0}' defaults to '{1}', which is not a 2D texture. A '.dsp' declares every texture parameter 'Texture2D', and the text does so here too, keeping this default; it builds as it is.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:230`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:232`
 <!-- generated:end DSH9218 -->
 
 **Cause.** A texture parameter of the pipeline defaults to a texture that is not 2D — a cube, a volume,
@@ -2399,7 +2400,7 @@ default, so the pipeline rebuilt from it keeps this one.
 The pass '{0}' binds '{1}' to a texture constant, which a 'param' cannot state; the binding is left out of the text.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:333`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:335`
 <!-- generated:end DSH9219 -->
 
 **Cause.** A pass binds a `param` to a texture constant, which only an edit in its details panel makes.
@@ -2420,7 +2421,7 @@ in the details panel or in the text; then decompile or adopt again.
 The pass '{0}' tests against its own depth but names no Depth32 buffer for it; the text writes 'Own()' empty, and it does not build until one is named.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:573`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:575`
 <!-- generated:end DSH9220 -->
 
 **Cause.** A mesh pass tests against its own depth (`Depth = Own`) but names no `Depth32` buffer for it,
@@ -2441,7 +2442,7 @@ choose `TestScene` or `None`; then decompile or adopt again.
 The decompiled pipeline does not parse back: {0}: {1}. It is written as it is; this is a defect of the decompiler.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:951`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:953`
 <!-- generated:end DSH9221 -->
 
 **Cause.** The `.dsp` text the decompiler printed does not parse back; the message names the first parse
@@ -2460,7 +2461,7 @@ error. The file is written anyway, so nothing is lost. A defect of the decompile
 The decompiled pipeline parses but does not bind back into a pipeline: {0}: {1}. It is written as it is; either the asset breaks a rule a '.dsp' is checked against (an edit by hand can), or this is a defect of the decompiler.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:967`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:969`
 <!-- generated:end DSH9222 -->
 
 **Cause.** The printed text parses, and binding it — without the engine: references taken as written,
@@ -2484,7 +2485,7 @@ details panel, or the text; if the pipeline was never edited by hand, report it 
 The decompiled pipeline reads back as a different pipeline ({0} difference(s); the first: {1}). It is written as it is; this is a defect of the decompiler or the printer.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:981`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:983`
 <!-- generated:end DSH9223 -->
 
 **Cause.** The printed text parses and binds, and the pipeline it binds to differs from the asset — the
@@ -2505,7 +2506,7 @@ the printer; the file is written as it is.
 A '.dsp' names its pipeline after its file and has no '/// @name', so '{0}' builds '{1}' where it is written, not '{2}'; move the file to where the pipeline's source belongs to keep its path.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:910`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:912`
 <!-- generated:end DSH9224 -->
 
 **Cause.** `-KeepAssetPath` asked to keep the pipeline where it is, and a `.dsp` cannot say where its
@@ -2527,7 +2528,7 @@ usually where the pipeline's own `.dsp` was. Compiled where it is, it builds a s
 There is no pass pipeline to decompile.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:821`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:921`
+**Raised by** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:823`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:923`
 <!-- generated:end DSH9225 -->
 
 **Cause.** Internal. The pipeline decompiler was handed no pipeline at all, or the payload it read could
@@ -2546,7 +2547,7 @@ not be laid out as a `.dsp` for the printer. Neither is a property of the asset;
 DSH9226: '{0}' is built from the pipeline file '{1}' but is not a pass pipeline, so nothing was adopted.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:489`
+**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:483`
 <!-- generated:end DSH9226 -->
 
 **Cause.** Adopt was asked for an asset whose source stamp (`DreamShader.SourceFile`) names a `.dsp`, and
@@ -2569,7 +2570,7 @@ Material Content Browser. A render target follows its buffer's declaration: chan
 DSH9227: '{0}' is not a .dsp pipeline file, so the settings of '{1}' cannot be spliced into it.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:880`
+**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:874`
 <!-- generated:end DSH9227 -->
 
 **Cause.** The `.dsp` Adopt was handed a file that is not a `.dsp`. Adopt chooses the pipeline route by
@@ -2590,7 +2591,7 @@ Content Browser — which uses the `.dsp` the pipeline is stamped with.
 DSH9228: '{0}' builds no pass pipeline any more, so '{1}' has nothing to be spliced into.
 ```
 
-**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:935`
+**Raised by** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:929`
 <!-- generated:end DSH9228 -->
 
 **Cause.** The `.dsp` the pipeline is stamped with checks — it parses, binds and lowers — and nothing it

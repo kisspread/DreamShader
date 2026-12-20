@@ -1,9 +1,9 @@
 ---
 title: 限制
-description: DreamShader 2.2.0 不做的事——1.x Graph 与 .dss 的语言边界、1.x 曾经会执行但现在会明说的行为、反编译器的缺口、材质图层受限于函数级的上限，以及引擎版本与 Custom Pass 的边界。
+description: DreamShader 2.3.0 不做的事——1.x Graph 与 .dss 的语言边界、1.x 曾经会执行但现在会明说的行为、反编译器的缺口、材质图层受限于函数级的上限，以及引擎版本与 Custom Pass 的边界。
 ---
 
-DreamShaderLang 覆盖的是那些值得以可评审文本形式保留下来的材质编写模式。它不是 Unreal 材质编辑器的替代品，也不是着色器编译器。本页如实列出 **2.2.0** 中边界所在的位置，好让你在这里发现它们，而不是在写了三小时着色器之后才发现。
+DreamShaderLang 覆盖的是那些值得以可评审文本形式保留下来的材质编写模式。它不是 Unreal 材质编辑器的替代品，也不是着色器编译器。本页如实列出 **2.3.0** 中边界所在的位置，好让你在这里发现它们，而不是在写了三小时着色器之后才发现。
 
 每一节都链接到深入展开该主题的页面。下面不再重复细节。
 
@@ -74,7 +74,7 @@ DreamShaderLang 覆盖的是那些值得以可评审文本形式保留下来的�
 
 每条诊断都有码、级别和自己的行列（自 2.1.0 起），一个阶段会报出它的全部错误。剩下的边界在别处：
 
-- bridge 不在 commandlet 和 cook 中运行，所以无头运行不产生 `diagnostics.json`、不产生分片，也不产生 `bridge.db` 行——只有日志行，以及一个 `-DiagnosticsOut` 文件。见[Commandlet](../tools/commandlet.md)。
+- bridge 不在 commandlet 或 cook 中运行，因此无头运行不会在 `shader.db` 中产生 `diagnostics` 行——只有日志行，以及一个 `-DiagnosticsOut` 文件。参见 [Commandlet](../tools/commandlet.md)。
 - VirtualFunction 同步服务的消息没有 `DSHnnnn` 码（使用了 `#if` 的源文件报的 `DSH9001` 除外）；它们以 `code = virtual-function-sync` 入库。
 - 站点不逐码建页；每个码的消息、原因和处理在插件仓库的 [`Docs/diagnostics/`](https://github.com/TypeDreamMoon/DreamShader/blob/main/Docs/diagnostics/README.md)。
 
@@ -162,7 +162,7 @@ Substrate 还要求项目启用 Substrate，这一点与引擎版本无关。``D
 | 每个文件一个 `Shader` | `DSH2250`；现在按文件算，不再跨 import 闭包 |
 | 只能 import 一个 `.dsh` | import 一个 `.dsf` / `.dsm` 是 `DSH2252`；另一个文件生成的函数通过 `VirtualFunction` / `extern` 原型调用 |
 | 一个 `.dsh` 只放函数和 `VirtualFunction` | 按声明判定，`DSH2249` —— 注释里出现 `Shader(` 没问题 |
-| ``DShader/Packages`` 下的源文件 | `Library/*.dsh` 从不直接编译，可以被 import；`Examples/*.dsm` 在任何路径下都不编译；其余见 [Packages](../tools/packages.md#source-file-enumeration) |
+| `DreamSource/Shader/Packages` 下的源文件 | `Library/*.dsh` 从不直接编译，可以被 import；`Examples/*.dsm` 在任何路径下都不编译；其余见 [Packages](../tools/packages.md#source-file-enumeration) |
 | 解析是相对源码根的 | 机器绝对路径带不走；请让 import 相对文件、源码根或 package |
 
 <a id="custom-pass-boundaries"></a>

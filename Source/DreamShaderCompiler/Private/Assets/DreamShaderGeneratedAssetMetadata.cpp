@@ -1,6 +1,7 @@
 #include "DreamShaderGeneratedAssets.h"
 
 #include "DreamShaderGeneratedAssetDigest.h"
+#include "DreamShaderMaterialInstance.h"
 #include "DreamShaderModule.h"
 // BuildDreamShaderDefineKeyFragment: the sorted fold of the touched-define set into the build key.
 #include "DreamShaderPreprocessor.h"
@@ -94,26 +95,132 @@ namespace UE::DreamShader::Editor::Private
 
 	}
 
-	// Project-relative, forward-slashed source path. Stamped into asset metadata so a checkout on a
-	// different machine (or a moved project directory) records the same identity instead of an
-	// absolute path that differs per machine. Sources outside the project (rare) stay absolute.
+	namespace
+	{
+		/** The pseudo-root a stamp with no root token is relative to. Never written: see MakeProjectRelativeSourcePath. */
+		const TCHAR* const ProjectRootToken = TEXT("Project");
+
+		FString GetProjectDirectoryForStamps()
+		{
+			FString ProjectDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
+			FPaths::NormalizeDirectoryName(ProjectDir);
+			return ProjectDir;
+		}
+
+		/** How a stamp names a DreamShader source root: `Game` for the project's, `Plugin.<Name>` for a plugin's. */
+		FString MakeSourceRootToken(const UE::DreamShader::FDreamShaderSourceRoot& Root)
+		{
+			return Root.bIsProjectRoot ? FString(TEXT("Game")) : FString(TEXT("Plugin.")) + Root.PluginName;
+		}
+
+		/**
+		 * Splits `<Token>:<Path>`. A token is longer than one character and holds no slash, so a drive letter
+		 * (`C:/...`) is never read as one.
+		 */
+		bool SplitStampRootToken(const FString& Stamp, FString& OutToken, FString& OutPath)
+		{
+			int32 Colon = INDEX_NONE;
+			if (!Stamp.FindChar(TEXT(':'), Colon) || Colon < 2)
+			{
+				return false;
+			}
+			const FString Token = Stamp.Left(Colon);
+			if (Token.Contains(TEXT("/")) || Token.Contains(TEXT("\\")))
+			{
+				return false;
+			}
+			OutToken = Token;
+			OutPath = Stamp.Mid(Colon + 1);
+			return true;
+		}
+	}
+
+	// The machine-independent spelling of a source path. Stamped into asset metadata, into a ThinCustom
+	// instance, into a pipeline and into a Custom node's `// Begin DreamShader source:` markers, so a checkout
+	// on a different machine (or a moved project directory) records the same identity, and no generated asset
+	// carries the drive and the user directory of the machine that built it.
+	//
+	//   inside the project                 `Plugins/X/DShader/M.dss`  relative to the project directory, the
+	//                                      Project pseudo-root (no token: the spelling every stamp had before)
+	//   outside it, in a DreamShader root  `Plugin.X:Materials/M.dss`, `Game:M.dss`
+	//   outside every root as well         `M.dss`, the file name alone
+	//
+	// The project comes first, not the source root: every stamp written before this read that way, and a stamp
+	// that changed spelling would read as a moved source and rebuild every generated asset once.
 	//
 	// Exported since the compiler relocation (DreamShaderGeneratedAssets.h): the pipeline stamps the IR with the same spelling.
-	// The outside-the-project test is explicit now, because FPaths::MakePathRelativeTo answers a
-	// `../`-relative path for anything on the project's drive -- the machine-dependent spelling this exists
-	// to avoid -- and only gives up across drives.
+	// The outside-the-project test is explicit, because FPaths::MakePathRelativeTo answers a `../`-relative
+	// path for anything on the project's drive -- the machine-dependent spelling this exists to avoid -- and
+	// only gives up across drives.
 	FString MakeProjectRelativeSourcePath(const FString& SourceFilePath)
 	{
 		FString Path = UE::DreamShader::NormalizeSourceFilePath(SourceFilePath);
-		FString ProjectDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
-		FPaths::NormalizeDirectoryName(ProjectDir);
-		if (ProjectDir.IsEmpty() || !FPaths::IsUnderDirectory(Path, ProjectDir))
+		if (Path.IsEmpty())
 		{
 			return Path;
 		}
 
-		FPaths::MakePathRelativeTo(Path, *(ProjectDir + TEXT("/")));
-		return Path;
+		const FString ProjectDir = GetProjectDirectoryForStamps();
+		if (!ProjectDir.IsEmpty() && FPaths::IsUnderDirectory(Path, ProjectDir))
+		{
+			FPaths::MakePathRelativeTo(Path, *(ProjectDir + TEXT("/")));
+			return Path;
+		}
+
+		// A project plugin kept outside the project directory (AdditionalPluginDirectories), say.
+		if (const UE::DreamShader::FDreamShaderSourceRoot* Root = UE::DreamShader::FindSourceRootForFile(Path))
+		{
+			FString RootRelative = Path;
+			if (FPaths::MakePathRelativeTo(RootRelative, *(Root->Directory + TEXT("/"))) && !RootRelative.StartsWith(TEXT("..")))
+			{
+				return MakeSourceRootToken(*Root) + TEXT(":") + RootRelative;
+			}
+		}
+
+		// Nothing about the location is portable, and a path relative to the project would still spell out
+		// the directories above it.
+		return FPaths::GetCleanFilename(Path);
+	}
+
+	FString ResolveStampedSourcePath(const FString& StampedPath)
+	{
+		if (StampedPath.IsEmpty())
+		{
+			return FString();
+		}
+
+		FString Token;
+		FString RootRelative;
+		if (SplitStampRootToken(StampedPath, Token, RootRelative))
+		{
+			if (Token.Equals(ProjectRootToken, ESearchCase::IgnoreCase))
+			{
+				return UE::DreamShader::NormalizeSourceFilePath(FPaths::Combine(GetProjectDirectoryForStamps(), RootRelative));
+			}
+			for (const UE::DreamShader::FDreamShaderSourceRoot& Root : UE::DreamShader::GetSourceShaderRoots())
+			{
+				if (MakeSourceRootToken(Root).Equals(Token, ESearchCase::IgnoreCase))
+				{
+					return UE::DreamShader::NormalizeSourceFilePath(FPaths::Combine(Root.Directory, RootRelative));
+				}
+			}
+			// A root this project does not have: nothing on this machine is that file.
+			return FString();
+		}
+
+		// An absolute path is what an older DreamShader recorded for a source outside the project, and what a
+		// ThinCustom instance recorded for every source: still read, so such an asset finds its source until its
+		// next build rewrites the stamp (IsGeneratedAssetSourceCurrent).
+		if (!FPaths::IsRelative(StampedPath))
+		{
+			return UE::DreamShader::NormalizeSourceFilePath(StampedPath);
+		}
+		return UE::DreamShader::NormalizeSourceFilePath(FPaths::Combine(GetProjectDirectoryForStamps(), StampedPath));
+	}
+
+	bool IsPortableSourceStamp(const FString& StampedPath)
+	{
+		return FPaths::IsRelative(StampedPath) && !StampedPath.StartsWith(TEXT("/")) && !StampedPath.StartsWith(TEXT("\\"));
 	}
 
 	namespace
@@ -209,7 +316,75 @@ namespace UE::DreamShader::Editor::Private
 	//
 	// Changing the composition invalidates every existing stamp, which costs one rebuild per asset and
 	// is exactly the intended effect.
+	//
+	// The source text is hashed with its line endings made LF first. Git checks the same commit out
+	// with CRLF on a Windows machine with core.autocrlf and LF everywhere else, and a key that read
+	// the CR made each checkout call the other's assets stale: every editor start regenerated and
+	// resaved them, back and forth, with nothing changed. A line ending carries no meaning in a
+	// DreamShader source (the lexer takes CRLF, CR and LF alike), so folding them changes no build.
+	// Only the source text is folded, not the defines: a define value is length-prefixed text, and
+	// rewriting it under its old length would break the injectivity the fragment builder promises.
+	// LF text hashes exactly as before, so no stamp written from an LF checkout moves; see
+	// BuildLegacySourceHash for the stamps written from CRLF ones.
+	static FString HashBuildKey(const FString& SourceText, const UE::DreamShader::FDreamShaderDefineValueMap& TouchedDefines);
+
+	FString NormalizeSourceLineEndings(const FString& Text)
+	{
+		int32 CarriageReturnIndex = INDEX_NONE;
+		if (!Text.FindChar(TEXT('\r'), CarriageReturnIndex))
+		{
+			return Text;
+		}
+
+		FString Normalized;
+		Normalized.Reserve(Text.Len());
+		Normalized.AppendChars(*Text, CarriageReturnIndex);
+		const int32 Length = Text.Len();
+		for (int32 Index = CarriageReturnIndex; Index < Length; ++Index)
+		{
+			const TCHAR Char = Text[Index];
+			if (Char != TEXT('\r'))
+			{
+				Normalized.AppendChar(Char);
+				continue;
+			}
+			// CRLF and a lone CR both end one line.
+			Normalized.AppendChar(TEXT('\n'));
+			if (Index + 1 < Length && Text[Index + 1] == TEXT('\n'))
+			{
+				++Index;
+			}
+		}
+		return Normalized;
+	}
+
 	FString BuildSourceHash(const FString& SourceText, const UE::DreamShader::FDreamShaderDefineValueMap& TouchedDefines)
+	{
+		return HashBuildKey(NormalizeSourceLineEndings(SourceText), TouchedDefines);
+	}
+
+	// The key a DreamShader before the line-ending fold stamped for this text: the same composition
+	// over the text as read, CRs included. Empty when the text has no CR, because the two keys are then
+	// the same and there is nothing extra to accept.
+	//
+	// Accepted beside the current key by IsGeneratedAssetSourceCurrent, so a project checked out CRLF
+	// -- which on Windows is most of them, and every asset in such a project was stamped from CRLF --
+	// does not regenerate and resave everything once on upgrade only to write identical graphs under a
+	// new stamp. An asset whose stamp matches the legacy key was built from this exact text in this
+	// exact context, so taking it as current is as exact as taking the current key. The next real
+	// rebuild of the asset writes the current key, and the legacy one stops mattering. Retire this with
+	// the next BuildKeyVersion bump, which rebuilds every asset anyway.
+	FString BuildLegacySourceHash(const FString& SourceText, const UE::DreamShader::FDreamShaderDefineValueMap& TouchedDefines)
+	{
+		int32 CarriageReturnIndex = INDEX_NONE;
+		if (!SourceText.FindChar(TEXT('\r'), CarriageReturnIndex))
+		{
+			return FString();
+		}
+		return HashBuildKey(SourceText, TouchedDefines);
+	}
+
+	static FString HashBuildKey(const FString& SourceText, const UE::DreamShader::FDreamShaderDefineValueMap& TouchedDefines)
 	{
 		FString BuildKey = FString::Printf( // I18N-EXEMPT: build key material, never displayed
 			TEXT("%s|Plugin=%s|Engine=%d.%d|"),
@@ -232,7 +407,7 @@ namespace UE::DreamShader::Editor::Private
 		return FString::Printf(TEXT("%08x"), FCrc::StrCrc32(*BuildKey)); /* I18N-EXEMPT: deferred codegen or compatibility path */
 	}
 
-	bool IsGeneratedAssetSourceCurrent(UObject* Asset, const FString& SourceFilePath, const FString& SourceHash)
+	bool IsGeneratedAssetSourceCurrent(UObject* Asset, const FString& SourceFilePath, const FString& SourceHash, const FString& LegacySourceHash)
 	{
 		if (!Asset || SourceHash.IsEmpty())
 		{
@@ -247,11 +422,24 @@ namespace UE::DreamShader::Editor::Private
 
 		const FString ExistingSourceHash = GetSourceMetadataValue(Asset, TEXT("DreamShader.SourceHash"));
 
-		// Compare the project-relative source path (as stamped by ApplySourceMetadata): a different
-		// machine or a moved project recognizes its own generated assets instead of regenerating them.
+		// A ThinCustom instance written by an older DreamShader holds the building machine's absolute source path in
+		// its own SourceFilePath. Not current, so the next build rewrites it once and the path leaves the asset.
+		if (const UDreamShaderMaterialInstance* Instance = Cast<UDreamShaderMaterialInstance>(Asset))
+		{
+			if (!Instance->SourceFilePath.IsEmpty() && !IsPortableSourceStamp(Instance->SourceFilePath))
+			{
+				return false;
+			}
+		}
+
+		// Compare the machine-independent source path (as stamped by ApplySourceMetadata): a different
+		// machine or a moved project recognizes its own generated assets instead of regenerating them, and
+		// an older stamp's absolute path never equals it, so that asset is rebuilt once and loses the path.
 		// The content hash is the primary identity; the path disambiguates two sources that hash alike.
+		// A stamp written before the line-ending fold from a CRLF checkout matches the legacy key (BuildLegacySourceHash).
 		return ExistingSourceFile.Equals(MakeProjectRelativeSourcePath(SourceFilePath), ESearchCase::IgnoreCase)
-			&& ExistingSourceHash.Equals(SourceHash, ESearchCase::CaseSensitive);
+			&& (ExistingSourceHash.Equals(SourceHash, ESearchCase::CaseSensitive)
+				|| (!LegacySourceHash.IsEmpty() && ExistingSourceHash.Equals(LegacySourceHash, ESearchCase::CaseSensitive)));
 	}
 
 	bool HasDreamShaderSourceMetadata(UObject* Asset)

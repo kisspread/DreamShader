@@ -40,9 +40,11 @@ including its `import` lines. A header that two imports reach is hashed once.
 | :-- | :-- |
 | edit `M_Foo.dsm` | `M_Foo.dsm` |
 | edit `Common.dsh`, imported by `M_Foo.dsm` and `M_Bar.dsm` | both `M_Foo.dsm` and `M_Bar.dsm` |
-| move the project to another directory, or check it out somewhere else | nothing — the blocks name each file by its path relative to the project directory, as `DreamShader.SourceFile` does *(2.0.0 – 2.1.0 named it by its absolute path, and every source rebuilt)*. A source outside the project directory is still named by its absolute path |
+| move the project to another directory, or check it out somewhere else | nothing — the blocks name each file by its path relative to the project directory, as `DreamShader.SourceFile` does *(2.0.0 – 2.1.0 named it by its absolute path, and every source rebuilt)*. A source outside the project directory is named relative to its DreamShader root, or by its file name *(after 2.2.0; before, by its absolute path)* |
 | rename the source file | the stored path no longer matches, so nothing is skipped |
+| move the project's sources from `DShader/` to `DreamSource/Shader/` ([migration](../settings/project.md#dreamsource-layout)) | **every** source inside the project directory: its path relative to the project directory changed, so each is rebuilt once. A plugin inside the project that moves its own `DShader/` rebuilds its assets the same way; a source spelled by root (`Plugin.X:` or `Game:`) keeps its spelling |
 | reformat whitespace or edit a comment | the hash — the text is compared byte for byte, not semantically |
+| check the sources out with CRLF line endings instead of LF (Git `core.autocrlf` on Windows), or the other way round | nothing — line endings are made LF before hashing, so both checkouts of one commit agree *(after 2.3.0; through 2.3.0 the CR was hashed, and each checkout rebuilt and resaved the assets the other had built). An asset a CRLF checkout stamped before the change is still current: its old key is accepted beside the new one until it is next rebuilt* |
 | change **Default Compiler Backend** | **every** source *(since 1.8.0)* |
 | change a shading-model / blend-mode / domain **mapping** | **every** source *(since 1.8.0)* |
 | upgrade the plugin, or the engine | **every** source *(since 1.8.0)* |
@@ -139,7 +141,7 @@ Two keys are written into the generated asset's **package metadata**, keyed by t
 
 | Key | Value |
 | :-- | :-- |
-| `DreamShader.SourceFile` | the source path made relative to the project directory, with forward slashes. A source outside the project keeps its absolute path. |
+| `DreamShader.SourceFile` | the source path made relative to the project directory, with forward slashes. For a source outside the project: `<root>:<path>`, relative to the DreamShader root that holds it (`Game:…`, `Plugin.<Name>:…`), or the file name alone when no root holds it *(after 2.2.0; before, such a source kept its absolute path)*. |
 | `DreamShader.SourceHash` | the eight-hex-digit CRC32. Written only when non-empty. |
 
 Storing the *project-relative* path is deliberate: a checkout on another machine, or a moved project
@@ -148,6 +150,17 @@ guard](regeneration.md#ownership-guard) and *Make Ephemeral* read this key. The 
 the build key names each file by the same project-relative path, so a checkout at another location
 skips what is current *(2.0.0 – 2.1.0 used the absolute path there, and such a checkout rebuilt every
 asset once)*.
+
+> [!NOTE]
+> *(after 2.2.0)* Nothing DreamShader writes into a generated asset names the machine that built it:
+> generated assets are committed, often into another repository than their sources, and an absolute
+> path carries a drive and a user directory into every one of them. The same spelling is used by the
+> ThinCustom instance's own `SourceFilePath`, a pass pipeline's source, `DreamShader.SourceSpans` and
+> the `// Begin DreamShader source:` markers in Custom node code. Through 2.2.0 a ThinCustom instance
+> stored the absolute path in `SourceFilePath`, and every saved instance carried it. Such an instance
+> is not current: its next compile rebuilds it once, from the same source, and the path leaves the
+> asset; until then the absolute path is still read to find its source. The generator version did not
+> move, so nothing else rebuilds.
 
 Which assets get stamped, and when:
 
@@ -189,7 +202,7 @@ The short circuit fires only when **all** of the following hold:
 | 2 | the asset exists and the newly computed hash is non-empty |
 | 3 | the stored `DreamShader.SourceFile` is present and non-empty |
 | 4 | the stored source path equals the project-relative path of the source being compiled, **ignoring case** |
-| 5 | the stored `DreamShader.SourceHash` equals the new hash, **case-sensitively** |
+| 5 | the stored `DreamShader.SourceHash` equals the new hash, **case-sensitively** — or, for a source with CRLF line endings, the key DreamShader 2.3.0 and earlier computed with the CRs hashed *(after 2.3.0)* |
 
 A skip is reported as the info [`DSH8237`](../diagnostics/DSH8xxx.md#dsh8237), and the product's result
 line reads `Skipped {ObjectPath} from {File}; source hash is unchanged (build key {BuildKey}).` Before
@@ -268,12 +281,12 @@ delete the generated asset.
 ## Example
 
 ```c
-// DShader/Common.dsh
+// DreamSource/Shader/Common.dsh
 Function float Remap01(in float value) { return saturate(value * 0.5 + 0.5); }
 ```
 
 ```c
-// DShader/M_Ramp.dsm
+// DreamSource/Shader/M_Ramp.dsm
 import "Common.dsh";
 
 Shader(Name="Materials/M_Ramp")
@@ -297,7 +310,7 @@ save Common.dsh      (the header builds nothing; it queues M_Ramp.dsm, whose key
 Metadata on the generated instance:
 
 ```text
-DreamShader.SourceFile   DShader/M_Ramp.dsm
+DreamShader.SourceFile   DreamSource/Shader/M_Ramp.dsm
 DreamShader.SourceHash   9f2c41ab
 ```
 

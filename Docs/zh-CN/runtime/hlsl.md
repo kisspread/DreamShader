@@ -11,7 +11,7 @@
 | 头文件 | `/Plugin/DreamShader/Pass/DreamPass.ush` — 已为你包含；再次包含也无害 |
 | 着色器类型 | `FDreamPassCS`（计算）和 `FDreamPassPS`（像素），每个 **槽位** 一个排列 |
 | 槽位 | 32 个计算，16 个像素（`DREAMSHADER_PASS_COMPUTE_SLOTS`、`DREAMSHADER_PASS_PIXEL_SLOTS`，可从 Target.cs 用 `GlobalDefinitions` 覆盖） |
-| 快照 | `<DShader>/.dreampass/` — 与你的源文件一起 **提交它** |
+| 快照 | `<SourceDirectory>/.dreampass/` — 与你的源文件一起 **提交它** |
 
 <a id="where-the-code-is"></a>
 
@@ -199,6 +199,8 @@ pass Blur : compute
 
 `View` 在每个注入点都存在，包括 `BeginView` —— 计算 pass 可以自行读取相机，无需从蓝图传入参数。在 `BeginView` 处，渲染器尚未创建视图自身的 uniform 缓冲区，因此运行时绑定一个由相机生成的缓冲区：变换（`TranslatedWorldToClip`、`ViewToClip`、`ClipToTranslatedWorld` 及其余部分）、相机的位置与方向、视图矩形、时间与帧计数器。只有渲染器稍后才填充的内容不在其中 —— 天空、大气、灯光、曝光：`View.PreExposure` 为 1，且上一帧的变换（`View.Prev*`）与本帧相同。`BeginView` 处的场景纹理是占位符。
 
+`View` 的成员就是引擎 `FViewUniformShaderParameters`（`SceneView.h`）的成员。使用大世界坐标时，世界空间中的位置并不属于这些成员：缓冲区中的位置是平移世界空间位置（`View.TranslatedWorldCameraOrigin`），而世界空间位置以双精度浮点数形式存在于 `PrimaryView` 上——`DFHackToFloat(PrimaryView.WorldCameraOrigin)` 是相机的世界位置。引擎会在着色器编译器读取代码之前，把 `View.Member` 转换为缓冲区中该成员自己的名称，因此缓冲区没有的成员会以 `View` 本身的形式到达编译器：`undeclared identifier 'View'`。预检查会指出它是哪个成员，以及名称相似的成员（DSH8322）。
+
 <a id="how-the-hlsl-gets-into-the-engine"></a>
 
 ## HLSL 如何进入引擎
@@ -206,7 +208,7 @@ pass Blur : compute
 pass 不能拥有自己的全局 shader 类型：shader 类型会在插件加载时注册。每个 HLSL pass 在其管线编译时都会被分配一个**槽位**——即 `FDreamPassCS` 或 `FDreamPassPS` 的一种排列：
 
 1. **预检查**会针对项目的 shader 格式，用你的代码编译该槽位。若出现错误，便是一个带有文件和行号的 DreamShader 诊断——对于 `.dsp` 中的代码，则是 `.dsp` 的行号—— 并且该管线不会编译。文件块共享代码中的错误只会报告一次，并附带其失败的 pass。没有任何入口可达的代码完全不会被编译——引擎会在 shader 编译器读取该槽位之前将其丢弃—— 因此尚无 pass 调用的辅助函数不会被检查，这与 `.usf` 中一样。
-2. 代码的**快照**——即 `.usf` 及其通过相对路径包含的每个文件，或者，对于 `.dsp` 中的代码，则是将该文件中其他 pass 的入口置空后的文件块、其后是该 pass 自身的代码，以及它们通过相对于 `.dsp` 的路径包含的每个文件——会被写入 `<DShader>/.dreampass/Slots/<C|P><NN>/`，并且注册表（`RegistryCompute.ush`、`RegistryPixel.ush`）会把该槽位映射到它。`Registry.json` 会记录哪个 pass 拥有哪个槽位。
+2. 代码的**快照**——即 `.usf` 及其通过相对路径包含的每个文件，或者，对于 `.dsp` 中的代码，则是将该文件中其他 pass 的入口置空后的文件块、其后是该 pass 自身的代码，以及它们通过相对于 `.dsp` 的路径包含的每个文件——会被写入 `<SourceDirectory>/.dreampass/Slots/<C|P><NN>/`，并且注册表（`RegistryCompute.ush`、`RegistryPixel.ush`）会把该槽位映射到它。`Registry.json` 会记录哪个 pass 拥有哪个槽位。
 3. **这两种 shader 类型会在编辑器中重新编译**，该 pass 会在下一帧运行。
 
 全局 shader 是基于快照构建的，永远不会基于你正在编辑的文件。这一点很重要，因为全局 shader 中的编译错误是致命的：编辑器或 cook 如果直接编译你半成品的代码，就会停止。有了快照，拉取你的改动的队友会得到通过你预检查的内容，cook 也是如此。在块上方添加到 `.dsp` 的注释不会移动快照的任何一行：快照不保存 `.dsp` 的行号，因此不会重新编译任何全局 shader。

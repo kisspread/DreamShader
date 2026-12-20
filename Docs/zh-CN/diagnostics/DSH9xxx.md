@@ -147,10 +147,10 @@ The IR dump could not be written: {0}.
 The symbol index could not be written: {0}.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:816`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:817`
 <!-- generated:end DSH9023 -->
 
-**原因。** `index` 无法创建其输出目录或写入索引文件。默认目录为 `<Project>/Saved/DreamShader/Index`。
+**原因。** `index` 无法创建其输出目录或写入索引文件。默认是 `<Project>/Intermediate/DreamSource/shader.db` 的 `source_index` 表；使用 `-Out=<dir>` 时，则为该目录下的文件。
 
 **修复。** 同 DSH9022。
 
@@ -167,10 +167,10 @@ The symbol index could not be written: {0}.
 The builtin catalog manifest could not be written: {0}.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1353`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1354`
 <!-- generated:end DSH9024 -->
 
-**原因。** `export-catalog` 无法创建其目录或写入清单。默认路径为 `<Project>/Saved/DreamShader/Bridge/dreamshader-builtin-catalog.json`，与其他桥接清单并列。
+**原因。** `export-catalog` 无法创建其目录或写入清单。未指定 `-Out` 时，它是 `<Project>/Intermediate/DreamSource/shader.db` 的 `builtin-catalog` 文档，与其他桥接清单并列；指定 `-Out=<file>` 时，则为该文件。
 
 **修复。** 同 DSH9022。如果桥接正在运行，该目录一定存在，因此这指向一个锁或一个只读的 `Saved/`。
 
@@ -187,7 +187,7 @@ The builtin catalog manifest could not be written: {0}.
 The builtin catalog came back empty, so '{0}' describes no expression at all. Reflection found no UMaterialExpression classes, which normally means the Engine module is not loaded.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1367`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1368`
 <!-- generated:end DSH9025 -->
 
 **原因。** 清单已写入，但完全不描述任何表达式。一个针对空目录进行绑定的语言服务会把项目中的每一个 `UE.*` 名称都报告为未知，这读起来像是语言错误而不是缺少导出——所以尽管文件存在，这仍是一个错误。
@@ -209,7 +209,7 @@ The builtin catalog came back empty, so '{0}' describes no expression at all. Re
 '{0}' is not a shader platform this engine knows. Write SM6, SM5, ES3_1, or a shader format name such as PCD3D_SM6.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:438`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:435`
 <!-- generated:end DSH9026 -->
 
 **原因。** `-Platform=` 指定了此引擎没有对应着色器平台的内容。可接受的写法是短配置文件（`SM6`、`SM5`、`ES3_1`），它们分别映射到 `PCD3D_SM6`、`PCD3D_SM5` 和 `PCD3D_ES3_1`，以及引擎已知的任何着色器格式名称（`PCD3D_SM6`、`SF_VULKAN_SM6`、 `SF_METAL_SM5`）。注意，格式名称与 `EShaderPlatform` 枚举器名称并不相同：是 `PCD3D_SM6`，而不是 `SP_PCD3D_SM6`。
@@ -229,7 +229,7 @@ The builtin catalog came back empty, so '{0}' describes no expression at all. Re
 '{0}' is not a material quality level. Write Low, Medium, High or Epic.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:455`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:452`
 <!-- generated:end DSH9027 -->
 
 **原因。** `-Quality=` 指定了不是材质质量级别的内容。共有四个：`Low`、 `Medium`、`High`、`Epic`。
@@ -249,7 +249,7 @@ The builtin catalog came back empty, so '{0}' describes no expression at all. Re
 Shader compilation for '{0}' did not finish within {1} seconds per material. A compile that never finishes is usually a dynamic loop or a texture read whose mip cannot be resolved in a divergent branch; move it into a '@custom' body with an explicit SampleLevel.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:791`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:788`
 <!-- generated:end DSH9028 -->
 
 **原因。** 着色器编译未在超时时间内完成——默认每个材质 120 秒，可通过 `-Timeout=` 更改。运行会停止等待并报告；它不会一直等下去，因为永远无法完成的编译正是此关卡存在所要捕获的失败。
@@ -271,7 +271,7 @@ Shader compilation for '{0}' did not finish within {1} seconds per material. A c
 [{0} / {1}] {2}
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:692`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:689`
 <!-- generated:end DSH9029 -->
 
 **原因。** 着色器编译器拒绝了生成的 HLSL。消息是编译器自身的文本，前面加上了其来源的着色器平台和质量级别，并且诊断信息会尽可能精确地定位到位置：
@@ -449,7 +449,7 @@ The diagnostics JSON could not be written: {0}.
 '{0}' produced no material, so there are no shaders to compile; a function library is checked by the material that calls it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:571`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:568`
 <!-- generated:end DSH9037 -->
 
 **原因。** 信息性。`check -Shaders` 在产生不出材质的源上运行了 —— 一个仅含导出函数的文件。没有什么着色器可编译：材质函数本身没有着色器，它作为每个调用它的材质的一部分被编译。
@@ -469,7 +469,7 @@ The diagnostics JSON could not be written: {0}.
 Shader errors cannot be read in this configuration: '-nullrhi' switches the rendering shader maps off, and no cook target platform matched the requested platforms. Re-run without '-nullrhi', or pass a '-Platform=' an active target platform supports.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:800`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderShaderCheck.cpp:797`
 <!-- generated:end DSH9038 -->
 
 **原因。** `check -Shaders` 在一种无法读取任何编译错误的配置下运行。`-nullrhi` 关闭了 `FApp::CanEverRender()`，而 `UMaterial::CacheResourceShadersForRendering` 正是以其为门控条件的，因此渲染着色器映射 —— 插件为其提供公共访问器的唯一 `FMaterialResource` —— 从未被构建；并且没有 cook 目标平台匹配所请求的平台，所以另一半也无从驱动。
@@ -491,7 +491,7 @@ Shader errors cannot be read in this configuration: '-nullrhi' switches the rend
 %s: DSH9039: the DreamShader 2.0 pipeline failed without raising a diagnostic.
 ```
 
-**触发位置** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1398`
+**触发位置** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1399`
 <!-- generated:end DSH9039 -->
 
 **原因。** 内部不变量。2.0 管线返回失败，却没有在其诊断接收器中放入任何一条错误，因此没有关于该源可报告的内容。管线的每个阶段在拒绝之前都会先引发，所以到达这里意味着某个阶段在一条不这样做的路径上返回了 false。
@@ -611,7 +611,7 @@ The formatted text of '{0}' failed its own check -- {1} -- so nothing was writte
 '{0}' could not be read, so it was not formatted.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:926`、`Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:970`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:927`、`Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:971`
 <!-- generated:end DSH9045 -->
 
 **原因。** `dsc fmt` 无法读取某个源文件，或者无法将格式化后的文本写回。对于第二种情况，只读文件——已签入 Perforce 但未签出——是常见原因。
@@ -631,7 +631,7 @@ The formatted text of '{0}' failed its own check -- {1} -- so nothing was writte
 '{0}' is not in the formatter's layout; 'dsc fmt' would rewrite it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:960`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:961`
 <!-- generated:end DSH9046 -->
 
 **原因。** `dsc fmt -Check` 发现了一个 `fmt` 将会重写的文件。`-Check` 不写入任何内容并使运行失败，这正是 CI 所需的形式。
@@ -651,7 +651,7 @@ The formatted text of '{0}' failed its own check -- {1} -- so nothing was writte
 The list of generated assets could not be written: {0}.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1313`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1314`
 <!-- generated:end DSH9047 -->
 
 **原因。** `dsc list-generated -Out` 无法写入该列表。消息中带有文件系统给出的原因。
@@ -671,7 +671,7 @@ The list of generated assets could not be written: {0}.
 '-As={0}' is no list format; the four are Packages, Files, GitIgnore and Json.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1103`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1104`
 <!-- generated:end DSH9048 -->
 
 **原因。** `dsc list-generated -As`（`dsc.ps1` 中的 `-ListAs`）收到的不是那四种格式之一。
@@ -691,7 +691,7 @@ The list of generated assets could not be written: {0}.
 {0} generated asset(s) lie outside the project directory -- an engine plugin's content -- and have no project-relative path; '-As=Packages' or '-As=Json' lists them.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1301`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1302`
 <!-- generated:end DSH9049 -->
 
 **原因。** 某些生成的资源位于项目目录之外——例如安装在引擎中的插件的资源——因此它们没有项目相对路径，被排除在 `Files` 或 `GitIgnore` 列表之外。这是警告：列表的其余部分是完整的。
@@ -711,7 +711,7 @@ The list of generated assets could not be written: {0}.
 reveal-node needs a non-empty 'file' and a 'line' of 1 or more; got file '{File}' and line {Line}.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:885`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:876`
 <!-- generated:end DSH9050 -->
 
 **原因。** 一个 `reveal-node` 请求到达桥接时缺少构成它的两个字段：`file` 必须是非空的源路径，`line` 必须为 1 或更大。完全省略 `line` 的请求会被读取为第 0 行，也会落到这里，这是刻意为之的——“在这个文件中的某处”并不是一个节点。
@@ -731,7 +731,7 @@ reveal-node needs a non-empty 'file' and a 'line' of 1 or more; got file '{File}
 No asset loaded in this editor was generated from '{File}', so there is no graph to reveal a node in; compile the file first, or open one of its assets once so the editor knows about it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:908`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:899`
 <!-- generated:end DSH9051 -->
 
 **原因。** 编辑器中当前加载的任何内容都不带有指定该源的 `DreamShader.SourceFile` 元数据。要么该文件在此会话中从未被编译过，要么它编译成的资源已在磁盘上但尚未被加载——资源注册表知道的包仍然不是活动的 `UObject`，而源文件戳记存在于包元数据中，不加载包就无法查询。
@@ -751,7 +751,7 @@ No asset loaded in this editor was generated from '{File}', so there is no graph
 The {Count} asset(s) generated from '{File}' carry no DreamShader.SourceSpans metadata, so no node on them can be located; they predate node navigation -- rebuild them with -Force.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:944`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:935`
 <!-- generated:end DSH9052 -->
 
 **原因。** 找到了由该源生成的资源，但它们都没有携带 `DreamShader.SourceSpans` 表。该表仅由 2.0 发射器写入：由 1.x 生成器构建的资源，或由节点导航功能落地之前的 2.0 构建所构建的资源，具有源文件戳记但没有逐节点的跨度。
@@ -771,7 +771,7 @@ The {Count} asset(s) generated from '{File}' carry no DreamShader.SourceSpans me
 The DreamShader.SourceSpans metadata of '{Asset}' is not a JSON object, so no node on it can be mapped back to a source line; rebuild the asset from its source.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:387`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:378`
 <!-- generated:end DSH9053 -->
 
 **原因。** 该资源的 `DreamShader.SourceSpans` 元数据存在，但不是 JSON 对象——它完全无法反序列化。包元数据是一个纯字符串映射，因此任何内容都可能被写入该键；在实践中，这意味着该值被截断或被手动编辑过。
@@ -791,7 +791,7 @@ The DreamShader.SourceSpans metadata of '{Asset}' is not a JSON object, so no no
 No node generated from '{File}' has a source span on line {Line}; the line produced no graph node (a declaration, a comment, or a statement that folded away).
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:953`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:944`
 <!-- generated:end DSH9054 -->
 
 **原因。** 表被读取且文件匹配，但没有任何节点的跨度从该行开始、从该行的辅助调用到达，或在该行之前开始。真实源的多数行都是如此：一个变成参数节点的 `uniform` 声明位于自己的行上，但空行、注释、右花括号、`struct` 字段、`#pragma`，或被常量折叠移除的语句都不会产生任何节点。
@@ -811,7 +811,7 @@ No node generated from '{File}' has a source span on line {Line}; the line produ
 The material editor would not open for '{Asset}', so the node could not be revealed.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1003`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:994`
 <!-- generated:end DSH9055 -->
 
 **原因。** 为该资源调用了 `UAssetEditorSubsystem::OpenEditorForAsset`，但完全没有返回任何编辑器。常见原因是一个其编辑器无法在此会话中打开的资源：一个 Ephemeral 且在磁盘上没有包的 ThinCustom 基础材质，或者一个编辑器正处于关闭过程中的资源。能打开但是*错误*编辑器的属于 DSH9056，而不是此错误。
@@ -831,7 +831,7 @@ The material editor would not open for '{Asset}', so the node could not be revea
 '{Asset}' opened in an editor that is not the material editor, which has no node graph to select in; only a node of a Material or a Material Function can be revealed.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1009`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1000`
 <!-- generated:end DSH9056 -->
 
 **原因。** 为资产打开了编辑器，但不是材质编辑器——因此没有可选择的节点图。`UMaterialInstance` 会这样做：它打开材质*实例*编辑器，其中只有参数列表而没有图，并且它不是 `IMaterialEditor`。揭示路径有意指向承载图的资产，因此出现此情况意味着承载跨度表的资产并非它所声称的那种资产。
@@ -851,7 +851,7 @@ The material editor would not open for '{Asset}', so the node could not be revea
 The expression {Guid} recorded for line {Line} is not in '{Asset}' any more, so the node could not be selected; the asset changed since it was generated -- rebuild it from its source.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1017`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:1008`
 <!-- generated:end DSH9057 -->
 
 **原因。** 跨度表中指明的表达式 GUID 已不在该资产的图中。表和图是一起写入的，因此这意味着其中之一在此之后发生了变化：某个节点被手动删除，或者资产被还原为较旧版本而其元数据没有。
@@ -871,7 +871,7 @@ The expression {Guid} recorded for line {Line} is not in '{Asset}' any more, so 
 The source file '{File}' this node was generated from is not on disk any more, so it could not be opened; regenerate the asset, or restore the file.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:588`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:594`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:579`、`Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:585`
 <!-- generated:end DSH9058 -->
 
 **原因。** *Open Source Line*（或 *Open Call Site*）无法为该文件启用文本编辑器。两种不同的原因共用此代码，因为二者的用户下一步操作相同：跨度中指明的文件已不在磁盘上，或者链中的每个启动器都拒绝了——VSCode、该扩展名的操作系统默认编辑器以及记事本。
@@ -891,7 +891,7 @@ The source file '{File}' this node was generated from is not on disk any more, s
 The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID and was skipped; that node cannot be navigated to.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:402`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:416`, `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:440`
+**触发位置** `Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:393`、`Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:407`、`Source/DreamShaderEditor/Private/Navigation/DreamShaderSourceNavigation.cpp:431`
 <!-- generated:end DSH9059 -->
 
 **原因。** `DreamShader.SourceSpans` 表中的某一行无法读取：其键不是 GUID、其值不是对象，或者该行未指明文件（或行号低于 1）。该行会被跳过，表的其余部分仍会被使用，因此导航对其他每个节点仍然有效——这之所以是警告，正是因为一行坏数据不足以成为拒绝整个资产的理由。
@@ -911,7 +911,7 @@ The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID
 '{0}' is neither a material nor a material function, so it has no graph to read. A material instance decompiles to a '.dsi'.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3101`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3113`
 <!-- generated:end DSH9060 -->
 
 **原因。** 交给 2.0 反编译器的资产既不是材质也不是材质函数（包括层和混合），因此没有可读取的表达式图。普通材质实例由实例反编译器处理，并输出为一个 `.dsi`。
@@ -931,7 +931,7 @@ The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID
 {0} expression(s) of '{1}' feed no output and are not part of the source; a build would prune them all the same.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2894`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2906`
 <!-- generated:end DSH9061 -->
 
 **原因。** 图中包含不向任何输出馈送的表达式：编辑留下的残余。源无法表达“没有任何东西读取的节点”——编译器会再次将其剪除——因此它们被排除在外。
@@ -951,7 +951,7 @@ The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID
 The reroute {0} feeds itself; the pin that reads it is treated as unconnected.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:511`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:605`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:525`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:619`
 <!-- generated:end DSH9062 -->
 
 **原因。** 图中存在循环：Reroute（或命名 reroute）链回到自身，或者某个节点读取了反过来读取它的节点。引擎会将这样的连线编译为未连接；反编译器将 reroute 引脚视为未连接，并为闭合节点循环的读取写入零值。
@@ -971,7 +971,7 @@ The reroute {0} feeds itself; the pin that reads it is treated as unconnected.
 The named reroute {0} has no declaration; the pin that reads it is treated as unconnected.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1666`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1939`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1975`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:487`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:525`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1679`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1951`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1987`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:501`, `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:539`
 <!-- generated:end DSH9063 -->
 
 **原因。** 某个节点读取了不存在的东西：其声明已不在图中的 NamedRerouteUsage（被删除，或从另一个材质复制时丢失）、未接入任何内容的 Reroute，或未接入任何材质的 Break/GetMaterialAttributes 节点。Convert 节点也会如此，当它要映射到该节点没有的引脚或通道上或从其中映射出时，以及读取超出接入其输入的值宽度的通道时——这两种情况引擎都拒绝编译。
@@ -991,7 +991,7 @@ The named reroute {0} has no declaration; the pin that reads it is treated as un
 {0} calls a material function that is missing; a zero stands in for every value read from it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1419`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1432`
 <!-- generated:end DSH9064 -->
 
 **原因。** 某个 MaterialFunctionCall 节点的函数资产缺失（被删除，或其插件未挂载）。没有可用于读取引脚的接口，因此从该调用读取的每个值都会写入零，以保持其余文本可编译。
@@ -1011,7 +1011,7 @@ The named reroute {0} has no declaration; the pin that reads it is treated as un
 {0} is of a class the builtin catalog does not list (abstract, deprecated, or from a module loaded after the catalog was built); a zero stands in for every value read from it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2351`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2363`
 <!-- generated:end DSH9065 -->
 
 **原因。** 某个表达式属于内置目录未列出的类——抽象类、已弃用类，或来自在目录构建之后才加载的模块。该语言只能命名目录中已有的类，因此用零代替该节点的值。
@@ -1031,7 +1031,7 @@ The named reroute {0} has no declaration; the pin that reads it is treated as un
 The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parameter for; it is written as 'bool' and rebuilds as a scalar pin.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1390`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1403`
 <!-- generated:end DSH9066 -->
 
 **原因。** 某个函数输入属于引擎的动态 `Bool` 引脚类型。该语言中，`bool` 参数是标量引脚，`/// @static` 参数是 StaticBool 引脚；它没有针对动态 bool 引脚的拼写方式。
@@ -1051,7 +1051,7 @@ The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parame
 {0} carries {1} additional define(s), which a '/// @custom' function cannot declare; the rebuilt node has none. Move them into the body as '#define' lines.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1556`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1569`
 <!-- generated:end DSH9067 -->
 
 **原因。** 一个 Custom 节点带有 Additional Defines。一个 `/// @custom` 函数声明了输入、输出和代码，但没有用于 defines 的指令。
@@ -1071,7 +1071,7 @@ The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parame
 {0} changes '{1}', which a '///' directive cannot carry; the rebuilt parameter has the default.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1069`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2455`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1083`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2467`
 <!-- generated:end DSH9068 -->
 
 **原因。** 一个节点更改了文本无法承载的属性：在参数上，某个没有任何 `///` 指令代表的属性（通道名、曲线图集、自定义原始数据索引……）；在任何其他节点上，某个调用参数无法容纳的类型的属性（引脚数组、映射、委托）。结构体数组会按 ImportText 读取的文本写出，其中不含引脚（`Layers = "((LayerName=\"Grass\"))"`）。重建后的节点会为其使用引擎默认值。
@@ -1091,7 +1091,7 @@ The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parame
 {0} has nothing wired to Value, so it is its {1} branch and nothing else; the rebuilt graph has no switch there.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1793`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2170`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2181`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1806`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2182`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2193`
 <!-- generated:end DSH9069 -->
 
 **原因。** 一个 StaticSwitch 的 `Value` 引脚没有连接任何内容，因此它始终采用其 `DefaultValue` 所命名的分支。源会直接说明该分支；重建后的图表中那里没有开关。对于 `SwitchValue` 未连接任何内容、其 `ConstSwitchValue` 永久选择一个输入（或默认值）的 Switch，以及除了默认值之外没有其他输入的 Switch，也是如此。
@@ -1111,7 +1111,7 @@ The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parame
 {0} has {1} wired input(s) the class does not declare as named pins, so a call cannot connect them; the rebuilt node leaves them unconnected.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2414`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2426`
 <!-- generated:end DSH9070 -->
 
 **原因。** 一个节点连接了其类未声明为命名引脚的输入（某个类别的动态输入，而目录通过反射读取该类）。源中的调用按名称连接引脚，因此无法写出这些连接。目录知道按节点为其引脚命名的类（Landscape 图层混合、草地或物理材质输出）会改用该节点显示的名称写出；这仅适用于名称为空、是关键字，或与另一个引脚或参数同名的引脚。
@@ -1131,7 +1131,7 @@ The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parame
 The input '{0}' of '{1}' has its Preview pin wired. Source says that as a default that is an expression ('float {0} = UE.TexCoord(Index = 1).r'), which the decompiler does not write yet; the rebuilt input previews its number.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1397`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3024`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1410`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:3036`
 <!-- generated:end DSH9071 -->
 
 **原因。** 一个材质函数说明了其接口的某些内容，而源尚未写出这些内容。一个 FunctionInput 连接了其 Preview 引脚：该输入的默认值是一个图表表达式，源会将其表示为作为表达式的参数默认值——编译器会构建它，反编译器尚不写出它，重建后的输入会预览其数字。或者该函数有一个用户公开的标题，而没有任何指令承载它。
@@ -1151,7 +1151,7 @@ The input '{0}' of '{1}' has its Preview pin wired. Source says that as a defaul
 {0} is read through its output {1}, which is no material attribute the catalog knows; a zero stands in for that read.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1597`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1628`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:695`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:728`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:735`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1610`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1641`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:709`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:742`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:749`
 <!-- generated:end DSH9072 -->
 
 **原因。** 一个节点通过目录不了解的某种内容使用：一个 Break/GetMaterialAttributes 输出不是材质属性（由插件添加，或是表中不存在的索引）会被读取为零；一个节点没有对应槽位的输出索引会被读取为该节点的第一个输出，而对一个其类未列出任何输出的节点的读取会被读取为零；一个 Set/MakeMaterialAttributes 输入不是已知属性时会被丢弃。
@@ -1171,7 +1171,7 @@ The input '{0}' of '{1}' has its Preview pin wired. Source says that as a defaul
 {0} is a StaticSwitchParameter, which the language writes as a '/// @static' uniform and a static branch; the rebuilt graph has those two nodes in its place.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1191`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1329`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1716`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2064`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2227`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1204`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1342`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:1729`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2076`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2239`
 <!-- generated:end DSH9073 -->
 
 **原因。** 一个引擎节点被该语言写为两个节点，或写为另一个类下的节点。一个 StaticSwitchParameter 既是参数又是开关：源会表示一个 `/// @static uniform bool` 和一个静态分支，构建时会生成一个 StaticBoolParameter 加一个 StaticSwitch。一个纹理采样参数会变成一个纹理 uniform 及其采样（TextureObjectParameter + TextureSample）。一个 GetMaterialAttributes 节点会重建为 BreakMaterialAttributes。一个 Convert 节点（Make / Break FloatN）以及一个带有未命名分支的 Switch 会将其引脚保留在任何调用都无法命名的数组中，因此它们会按其计算内容写出（所有分支都已命名的 Switch 会按 Switch 本身写出）：每个 Convert 输出按其组合来源的通道写出（ComponentMask 和 AppendVector 节点），一个 Switch 按引擎由它生成的各分支写出（Floor 和 If 节点）。实例会继续正常工作：参数名称和静态排列相同。
@@ -1191,7 +1191,7 @@ The input '{0}' of '{1}' has its Preview pin wired. Source says that as a defaul
 '{0}' reads its attributes as one set, so the {1} individual pin(s) that are also wired are ignored, by the engine and here.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2985`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderGraphImport.cpp:2997`
 <!-- generated:end DSH9074 -->
 
 **原因。** 一个启用了 *Use Material Attributes* 的材质会从唯一的 MaterialAttributes 引脚读取其属性；同时已连接的各单独属性引脚会被引擎忽略，因此也会被反编译器忽略。
@@ -1391,7 +1391,7 @@ The code of the custom node '{0}' carries DreamShader's markers and does not rea
 The output '{0}' of '{1}' is not connected to anything; nothing is written to it.
 ```
 
-**触发位置** `Source/DreamShaderLang/Private/Decompile/IRToAst.cpp:1814`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1126`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1149`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1506`, `Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1545`, `Source/DreamShaderLang/Private/Decompile/IRToAstStatements.cpp:204`
+**触发位置** `Source/DreamShaderLang/Private/Decompile/IRToAst.cpp:1814`、`Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1126`、`Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1149`、`Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1502`、`Source/DreamShaderLang/Private/Decompile/IRToAstExpressions.cpp:1541`、`Source/DreamShaderLang/Private/Decompile/IRToAstStatements.cpp:204`
 <!-- generated:end DSH9084 -->
 
 **原因。** 某物因图或语言没有可写的内容而保留在默认值：一个未连接任何东西的函数输出、自定义输出引脚或材质属性；一个为列表的节点属性，或其名称是参数无法携带的（保留在类默认值）；一个必需输入未连接（传递 `0.0`）；一个 `inout` 输入未连接（变量从零开始）；一个已连接输入其类未声明（丢弃）。
@@ -1751,7 +1751,7 @@ The parameter '{0}' is not a name a variable can have; it is written under anoth
 DSH9103: The Parent of '{0}' no longer resolves, so the overrides of '{1}' cannot be written back into it: {2}
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:747`
+**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:741`
 <!-- generated:end DSH9103 -->
 
 **原因。** Adopt（或某个调整操作）必须重写一个 `.dsi`，而该文件的 `Parent` 不再能够解析，因此无法依据参数列表检查该实例的覆盖。
@@ -1913,7 +1913,7 @@ Expected a '#pragma instance(...)' line in this .dsi file, found none; the file 
 '{0}' is in a package's asset folder and no source builds it any more: its package was removed or stopped generating it. Delete it if nothing uses it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1216`
+**触发位置** `Source/DreamShaderEditor/Private/Tools/DreamShaderCompilerTools.cpp:1217`
 <!-- generated:end DSH9111 -->
 
 **原因。** `list-generated -All` 在某个包资产根目录（`/Game/DreamShaderPackages`、`/<Plugin>/DreamShaderPackages`）下发现了一个不再有任何源文件构建的资产：其包已被移除，或者该包不再生成它（函数被重命名、注解被移除）。包只会构建到这些文件夹中，因此该资产是残留物。不会删除任何内容：材质可能仍在使用它。
@@ -2058,7 +2058,7 @@ No .dsp under the source roots; the registry is rewritten from Registry.json as 
 
 **原因。** 信息性。`pass-registry -Rebuild` 在源根目录下未发现 `.dsp`（已排除 `Packages` 文件夹），因此没有要编译的内容。重建的其余部分仍会运行：不再由任何 `.dsp` 构建的管线的槽位会被释放 —— 记录的 `.dsp` 仍在磁盘上的槽位会保留 —— 并且注册表文件会根据 `Registry.json` 重写。
 
-**修复。** 当项目没有管线时无需处理。如果有，则源根目录未到达其 `.dsp` 文件：检查 *Source Directory* 项目设置和插件的 `DShader` 文件夹。
+**修复。** 当项目没有管线时无需处理。如果有，则源根目录未到达其 `.dsp` 文件：检查 *Source Directory* 项目设置和插件的 `DreamSource/Shader`（或旧版 `DShader`）文件夹。
 
 <a id="dsh9208"></a>
 
@@ -2133,7 +2133,7 @@ The snapshot of {0} slot {1} (pass '{2}' of '{3}') is not on disk, and the regis
 The pass '{0}' has neither a material nor a shader, so the text names neither, and it does not build until one is given.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:435`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:437`
 <!-- generated:end DSH9211 -->
 
 **原因。** 管线的某个全屏通道既没有材质也没有着色器 —— 它指定的材质不再加载，或二者都在管线的详细信息面板中被清除。`.dsp` 全屏通道会指定二者之一，因此文本二者都未指定，在提供其一之前不会构建。`dsc decompile` 会将该警告写在文件开头；Adopt 会拒绝该管线且不写入任何内容。
@@ -2153,7 +2153,7 @@ The pass '{0}' has neither a material nor a shader, so the text names neither, a
 The pass '{0}' has both a material, '{1}', and a shader, '{2}'; a fullscreen pass names one of the two, and the text keeps the material, which is what the pass draws.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:413`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:415`
 <!-- generated:end DSH9212 -->
 
 **原因。** 管线的全屏通道同时拥有一个材质和一个着色器,而只有在其详情面板中编辑才会造成这种情况:一次编译会设置两者之一。该通道绘制该材质,因此文本保留材质并舍弃着色器。Adopt 会拒绝该管线,而不是从 `.dsp` 中丢弃着色器。
@@ -2173,7 +2173,7 @@ The pass '{0}' has both a material, '{1}', and a shader, '{2}'; a fullscreen pas
 A layer filter of the pass '{0}' kept no spelling of its layers, so they are written as the project's layer table names its bits today: {1}.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:534`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:536`
 <!-- generated:end DSH9214 -->
 
 **原因。** 信息性提示。网格通道的 `Layer(...)` 过滤词项持有层位,却不持有写入时所用的任何名称——这是手工编辑,或是在名称与层位并存之前编译的资产所致。文本按项目当前的层表为这些层位命名。
@@ -2193,7 +2193,7 @@ A layer filter of the pass '{0}' kept no spelling of its layers, so they are wri
 A layer filter of the pass '{0}' selects layer bit(s) {1}, which the project's layer table has no name for; the text cannot say them and leaves them out.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:541`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:543`
 <!-- generated:end DSH9215 -->
 
 **原因。** 网格通道的 `Layer(...)` 过滤词项选择的层位在项目的层表中没有任何名称(表更短,或条目为空),且没有存储的名称说明它们曾是什么。`.dsp` 为层命名,因此文本省略了这些层位。Adopt 会拒绝该管线,而不是丢弃它们。
@@ -2213,7 +2213,7 @@ A layer filter of the pass '{0}' selects layer bit(s) {1}, which the project's l
 '{0}' runs in no kind of view, which a '.dsp' cannot say; the text leaves 'Views' out, and a rebuild runs in {1}.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:834`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:836`
 <!-- generated:end DSH9216 -->
 
 **原因。** 该管线不在任何类型的视图中运行:其 `Views` 为空,这只有在其详情面板中编辑才会造成。`.dsp` 对此没有拼写——省略 `Views` 意味着 `Game | Editor`——因此文本将其省略,而从该文本重建的管线会在 `Game | Editor` 中运行。Adopt 会拒绝该管线。
@@ -2233,7 +2233,7 @@ A layer filter of the pass '{0}' selects layer bit(s) {1}, which the project's l
 The pass '{0}' checks its override material for no usage flag at all, which a '.dsp' cannot say; the text leaves 'Usage' out, and a rebuild checks the default set ({1}).
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:584`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:586`
 <!-- generated:end DSH9217 -->
 
 **原因。** 网格通道检查其覆盖材质时发现没有任何用法标志:其 `Usage` 为空,这只有在其详情面板中编辑才会造成。`.dsp` 对此没有拼写——省略 `Usage` 意味着默认集合——因此文本将其省略,而重建会检查 `StaticMesh`、`InstancedStaticMeshes` 和 `SkeletalMesh`。Adopt 会拒绝该管线。
@@ -2253,7 +2253,7 @@ The pass '{0}' checks its override material for no usage flag at all, which a '.
 The parameter '{0}' defaults to '{1}', which is not a 2D texture. A '.dsp' declares every texture parameter 'Texture2D', and the text does so here too, keeping this default; it builds as it is.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:230`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:232`
 <!-- generated:end DSH9218 -->
 
 **原因。** 管线的某个纹理参数默认使用的纹理不是 2D——立方体贴图、体积纹理或数组纹理。`.dsp` 将所有纹理参数声明为 `Texture2D`,因此文本声明的类型与其默认值不符,并保留该默认值。文本按原样构建:构建可接受任意纹理作为默认值,因此从它重建的管线会保留这一个。
@@ -2273,7 +2273,7 @@ The parameter '{0}' defaults to '{1}', which is not a 2D texture. A '.dsp' decla
 The pass '{0}' binds '{1}' to a texture constant, which a 'param' cannot state; the binding is left out of the text.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:333`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:335`
 <!-- generated:end DSH9219 -->
 
 **原因。** 某个通道将 `param` 绑定到纹理常量,这只有在其详情面板中编辑才会造成。`param` 接受 uniform、`static const`、字面量或 `DreamPassWeight`,且没有对纹理常量的拼写,因此文本省略了该绑定。Adopt 会拒绝该管线。
@@ -2293,7 +2293,7 @@ The pass '{0}' binds '{1}' to a texture constant, which a 'param' cannot state; 
 The pass '{0}' tests against its own depth but names no Depth32 buffer for it; the text writes 'Own()' empty, and it does not build until one is named.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:573`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:575`
 <!-- generated:end DSH9220 -->
 
 **原因。** 某个网格通道对其自身深度(`Depth = Own`)进行测试,却没有为其指定 `Depth32` 缓冲区,这只有在其详情面板中编辑才会遗漏。文本将 `Own()` 写为空,在指定缓冲区之前无法构建。Adopt 会拒绝该管线。
@@ -2313,7 +2313,7 @@ The pass '{0}' tests against its own depth but names no Depth32 buffer for it; t
 The decompiled pipeline does not parse back: {0}: {1}. It is written as it is; this is a defect of the decompiler.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:951`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:953`
 <!-- generated:end DSH9221 -->
 
 **原因。** 反编译器输出的 `.dsp` 文本无法解析回去;消息给出了第一个解析错误。文件仍会被写出,因此不会丢失任何内容。这是反编译器的缺陷,而非资产的缺陷。
@@ -2333,7 +2333,7 @@ The decompiled pipeline does not parse back: {0}: {1}. It is written as it is; t
 The decompiled pipeline parses but does not bind back into a pipeline: {0}: {1}. It is written as it is; either the asset breaks a rule a '.dsp' is checked against (an edit by hand can), or this is a defect of the decompiler.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:967`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:969`
 <!-- generated:end DSH9222 -->
 
 **原因。** 输出的文本可以解析,但将其绑定——不借助引擎:引用按原样获取,需要项目的检查被跳过——失败或得不到管线;消息引用了第一个错误。要么是该资产违反了每个 `.dsp` 都要检查的某条规则,而这可由在其详情面板中编辑造成(两个通道或缓冲区同名,某个通道同时读写同一缓冲区,在 `Clear = None` 缓冲区的首次写入之前读取,某种类型处于其无法运行的注入点),要么是反编译器出了问题。文件按原样写出。
@@ -2353,7 +2353,7 @@ The decompiled pipeline parses but does not bind back into a pipeline: {0}: {1}.
 The decompiled pipeline reads back as a different pipeline ({0} difference(s); the first: {1}). It is written as it is; this is a defect of the decompiler or the printer.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:981`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:983`
 <!-- generated:end DSH9223 -->
 
 **原因。** 输出的文本可以解析并绑定,而它所绑定到的管线与资产不同——消息统计差异数量并给出第一个——即使只有引擎才知道的事实(引用解析为什么、`.usf` 的 `[numthreads]`)取自该资产。这是反编译器或输出器的缺陷;文件按原样写出。
@@ -2373,7 +2373,7 @@ The decompiled pipeline reads back as a different pipeline ({0} difference(s); t
 A '.dsp' names its pipeline after its file and has no '/// @name', so '{0}' builds '{1}' where it is written, not '{2}'; move the file to where the pipeline's source belongs to keep its path.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:910`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:912`
 <!-- generated:end DSH9224 -->
 
 **原因。** `-KeepAssetPath` 要求保持管线在原位，而 `.dsp` 无法说明其管线应去哪里：它按文件名命名管线，且没有 `/// @name`，因此其源根目录下该文件所在的文件夹决定了包路径。在文本所写入的位置，它会在消息所指定的路径构建管线，而不是资产自身的路径。
@@ -2393,7 +2393,7 @@ A '.dsp' names its pipeline after its file and has no '/// @name', so '{0}' buil
 There is no pass pipeline to decompile.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:821`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:921`
+**触发位置** `Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:823`、`Source/DreamShaderEditor/Private/Decompiler/DreamShaderPipelineDecompiler.cpp:923`
 <!-- generated:end DSH9225 -->
 
 **原因。** 内部问题。管线反编译器被传入时完全没有管线，或者它读取的有效载荷无法为打印器布局为 `.dsp`。二者都不是资产自身的属性；不会写入任何内容。
@@ -2413,7 +2413,7 @@ There is no pass pipeline to decompile.
 DSH9226: '{0}' is built from the pipeline file '{1}' but is not a pass pipeline, so nothing was adopted.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:489`
+**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:483`
 <!-- generated:end DSH9226 -->
 
 **原因。** Adopt 被要求处理的资产的源戳记（`DreamShader.SourceFile`）指向 `.dsp`，而该资产并非 `UDreamPassPipeline`。`.dsp` 所生成的另一个资产是导出缓冲区的渲染目标，它带有相同的戳记，且不包含 `.dsp` 所声明的任何内容；任何其他带有 `.dsp` 戳记的内容，其元数据已被复制或编辑。没有采用任何内容。
@@ -2433,7 +2433,7 @@ DSH9226: '{0}' is built from the pipeline file '{1}' but is not a pass pipeline,
 DSH9227: '{0}' is not a .dsp pipeline file, so the settings of '{1}' cannot be spliced into it.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:880`
+**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:874`
 <!-- generated:end DSH9227 -->
 
 **原因。** `.dsp` Adopt 被传入的文件并非 `.dsp`。Adopt 根据资产源戳记的扩展名选择管线路径，因此编辑器自身的条目总是传给它 `.dsp`；此处防范的是使用另一文件进行直接调用的情况。没有写入任何内容。
@@ -2453,7 +2453,7 @@ DSH9227: '{0}' is not a .dsp pipeline file, so the settings of '{1}' cannot be s
 DSH9228: '{0}' builds no pass pipeline any more, so '{1}' has nothing to be spliced into.
 ```
 
-**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:935`
+**触发位置** `Source/DreamShaderEditor/Private/Provenance/DreamShaderProvenanceActions.cpp:929`
 <!-- generated:end DSH9228 -->
 
 **原因。** 管线所戳记的 `.dsp` 检查通过 —— 它能够解析、绑定并降级 —— 且它所构建的内容都不是传递管线，因此没有可将资产的值拼接进去的位置。检查通过的 `.dsp` 始终只构建一条管线，以文件命名，因此此处防范的是文件通常不会触及的情况。没有写入任何内容。

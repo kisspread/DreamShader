@@ -11,7 +11,7 @@ gathered like any other, so they are listed here rather than quietly dropped.
 `-IncludeDeferred` widens which files the R1/R2 literal rules run on; it does not change this count.
 
 ## Expected gather count
-2153
+2170
 
 ## Inventory
 | Namespace | Key | Source text |
@@ -1444,14 +1444,20 @@ gathered like any other, so they are listed here rather than quietly dropped.
 | DreamShader.Pass.Slots | PixelSlotWord | pixel |
 | DreamShader.Pass.Slots | PixelTypeWord | pixel |
 | DreamShader.Pass.Slots | PixelWord | Pixel |
+| DreamShader.Pass.Slots | PrecheckErrorExplained | [{0}] pass '{1}' does not compile in its HLSL slot: {3}\nThe shader compiler said: {2} |
 | DreamShader.Pass.Slots | PrecheckErrorInFile | [{0}] pass '{1}' does not compile in its HLSL slot: {2} |
 | DreamShader.Pass.Slots | PrecheckErrorInSharedHlsl | [{0}] the file's 'hlsl' block does not compile in the HLSL slots of {1}: {2} |
+| DreamShader.Pass.Slots | PrecheckErrorInSharedHlslExplained | [{0}] the file's 'hlsl' block does not compile in the HLSL slots of {1}: {3}\nThe shader compiler said: {2} |
 | DreamShader.Pass.Slots | PrecheckErrorInSlot | [{0}] pass '{1}' does not compile in its HLSL slot: {2} (a name this pass binds may clash with one the slot shader or the snapshot uses) |
 | DreamShader.Pass.Slots | PrecheckFormatUnavailable | The project targets the shader format {0}, which this machine has no shader compiler for, so the HLSL slots were not pre-checked for it; a cook for that platform compiles them unchecked. |
 | DreamShader.Pass.Slots | PrecheckNoCustomPass | HLSL slots need Unreal Engine 5.8 or later; this engine has no Custom Pass runtime to compile them for. |
 | DreamShader.Pass.Slots | PrecheckNoFormat | There is no shader format to pre-check the HLSL slots with: no active feature level and no target platform has a shader compiler on this machine. Nothing was written, because a slot that never compiled must not reach the global shaders. |
 | DreamShader.Pass.Slots | PrecheckNoShaderType | The {0} slot shader cannot be pre-checked: the global shader type {1} is not registered, or its source no longer includes '{2}'. The DreamShaderPass module is out of step with this compiler; nothing was written. |
 | DreamShader.Pass.Slots | PrecheckRequestedFormatUnavailable | The shader format {0} was asked for, and this machine has no shader compiler for it, so the HLSL slots were not pre-checked for it. |
+| DreamShader.Pass.Slots | PrecheckUniformBufferNoMember | '{0}' has no member '{1}' in this engine, and the shader compiler reports a member a uniform buffer does not have as the buffer itself being undeclared. |
+| DreamShader.Pass.Slots | PrecheckUniformBufferSimilarMembers | Its members with a similar name: {0}. |
+| DreamShader.Pass.Slots | PrecheckUniformBufferUnknownMember | '{0}' is a uniform buffer, and a member it does not have is reported as '{0}' being undeclared: check the names read from it. |
+| DreamShader.Pass.Slots | PrecheckViewWorldPosition | A position in world space, such as the camera's, is on PrimaryView as a double-float: DFHackToFloat(PrimaryView.WorldCameraOrigin). |
 | DreamShader.Pass.Slots | RegistryNotWritable | '{0}' cannot be written or deleted, so nothing of the slot registry was changed: no snapshot written, no slot deleted, no registry file rewritten. The registry and its snapshots are committed files; a file that is read-only because it is not checked out is the usual reason. Check out the whole .dreampass folder and try again. |
 | DreamShader.Pass.Slots | RegistryUnreadable | The Custom Pass slot registry cannot be read: {0}. Nothing was written, because writing over it would lose every slot it records; fix the file, or run 'dsc pass-registry -Rebuild'. |
 | DreamShader.Pass.Slots | RegistryWriteFailed | '{0}' could not be written. The slot registry is a committed file: a file that is read-only because it is not checked out is the usual reason. |
@@ -1693,7 +1699,7 @@ gathered like any other, so they are listed here rather than quietly dropped.
 | DreamShaderEditorBridge | DreamShaderAdoptTweaksUnavailableTooltip | Only a .dss source under a writable root takes tweaks as uniform defaults; use Extract Tweaks to .dsi instead. |
 | DreamShaderEditorBridge | DreamShaderAdoptUnresolved | '{0}' could not be resolved to the assets it builds, so nothing was adopted. |
 | DreamShaderEditorBridge | DreamShaderCleanGeneratedShadersLabel | Clean Generated Shaders |
-| DreamShaderEditorBridge | DreamShaderCleanGeneratedShadersTooltip | Delete Intermediate/DreamShader/GeneratedShaders and queue a full DreamShader recompile. |
+| DreamShaderEditorBridge | DreamShaderCleanGeneratedShadersTooltip | Delete the generated shader directory (Intermediate/DreamSource/Shader/GeneratedShaders by default) and queue a full DreamShader recompile. |
 | DreamShaderEditorBridge | DreamShaderCopyVirtualFunctionCallLabel | CopyVirtualFunctionCall |
 | DreamShaderEditorBridge | DreamShaderCopyVirtualFunctionCallNoAsset | DreamShader could not find the selected Material Function. |
 | DreamShaderEditorBridge | DreamShaderCopyVirtualFunctionCallTooltip | Copy a DreamShader Graph call example for this VirtualFunction. |
@@ -1948,9 +1954,9 @@ gathered like any other, so they are listed here rather than quietly dropped.
 | DreamShaderMaterialBrowser | ExportDsiBtn | Export .dsi |
 | DreamShaderMaterialBrowser | ExportDsiTip | Decompile this material instance into a .dsi source file: its parent, its instance settings and every parameter that differs from the parent. |
 | DreamShaderMaterialBrowser | ExportDssFunctionBtn | Export .dss |
-| DreamShaderMaterialBrowser | ExportDssFunctionTip | Decompile this material function into a .dss source file under the project's DShader root. |
+| DreamShaderMaterialBrowser | ExportDssFunctionTip | Decompile this material function into a .dss source file under the project's source directory (DreamSource/Shader). |
 | DreamShaderMaterialBrowser | ExportDssMaterialBtn | Export .dss |
-| DreamShaderMaterialBrowser | ExportDssMaterialTip | Decompile this material into a .dss source file under the project's DShader root. |
+| DreamShaderMaterialBrowser | ExportDssMaterialTip | Decompile this material into a .dss source file under the project's source directory (DreamSource/Shader). |
 | DreamShaderMaterialBrowser | ExtractTweaksBtn | Extract Tweaks to .dsi |
 | DreamShaderMaterialBrowser | ExtractTweaksTip | Write this instance's parameter overrides into a new .dsi whose parent is this material, compile it, and clear the overrides from this instance. |
 | DreamShaderMaterialBrowser | FactoryAssetExists | An asset already exists at {0}. |
@@ -2045,7 +2051,7 @@ gathered like any other, so they are listed here rather than quietly dropped.
 | DreamShaderMaterialBrowser | NewSourceParentLabel | Parent |
 | DreamShaderMaterialBrowser | NewSourcePickFolder | Choose a source folder |
 | DreamShaderMaterialBrowser | NewSourcePipelineHint | The file is written from the plugin's template and compiled by the watcher on save. Its pipeline lands at the folder's /Game path, and runs where something activates it: the global pipelines of Project Settings > DreamShader Custom Pass, or a Dream Pass Volume. |
-| DreamShaderMaterialBrowser | NewSourceReadOnly | Choose a folder under the project's DShader root. A plugin's sources are read-only. |
+| DreamShaderMaterialBrowser | NewSourceReadOnly | Choose a folder under the project's source directory (DreamSource/Shader). A plugin's sources are read-only. |
 | DreamShaderMaterialBrowser | NewSourceWriteFailed | Could not write '{0}'. |
 | DreamShaderMaterialBrowser | NoChildrenAnywhere | No child instances. |
 | DreamShaderMaterialBrowser | NoParent | No parent material was provided. |
@@ -2154,6 +2160,17 @@ gathered like any other, so they are listed here rather than quietly dropped.
 | DreamShaderMaterialBrowser | ViewSectionGlobal | Content Browser |
 | DreamShaderMaterialBrowser | ViewSectionLayout | Sources list |
 | DreamShaderMaterialBrowser | ViewSectionSort | Sort by |
+| DreamShaderSourceMigration | DontShowAgain | Don't show again |
+| DreamShaderSourceMigration | DontShowAgainTip | Stop showing this notice on this machine. The Output Log still says it. |
+| DreamShaderSourceMigration | Later | Later |
+| DreamShaderSourceMigration | LegacyIgnored | DreamShader: '{0}' is ignored because '{1}' exists.\nMerge what it still holds into '{1}', then delete it. |
+| DreamShaderSourceMigration | Migrate | Migrate |
+| DreamShaderSourceMigration | Migrated | DreamShader: sources moved to '{0}'.\nRestart the editor to use the new place. |
+| DreamShaderSourceMigration | MigrateFailed | DreamShader: could not migrate: {0} |
+| DreamShaderSourceMigration | MigrateTip | Move the folder now, then restart the editor. Close VS Code windows that have files in it open first. |
+| DreamShaderSourceMigration | RestartLater | Later |
+| DreamShaderSourceMigration | RestartNow | Restart Now |
+| DreamShaderSourceMigration | UsingLegacy | DreamShader: '{0}' is deprecated.\nMove it to '{1}' -- Dream sources are managed together under DreamSource/.\nIt keeps working until then. |
 | DreamShaderTests | WireUtils.Float | value {0} |
 | DreamShaderTests | WireUtils.Inner | inner {0} |
 | DreamShaderTests | WireUtils.Ordered | Unsupported swizzle {0} at line {1}. |

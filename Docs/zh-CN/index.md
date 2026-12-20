@@ -8,7 +8,7 @@ DreamShader 将 **DreamShaderLang** 源文件——`.dsm`、`.dsf`、`.dsh`，�
 
 | | |
 | :-- | :-- |
-| 版本 | `2.2.0` |
+| 版本 | `2.3.0` |
 | 引擎 | Unreal Engine `5.3` – `5.8`（Win64 已验证）；Custom Pass 需要 `5.8` |
 | 模块 | `DreamShaderLang` (Runtime)、`DreamShader` (Runtime)、`DreamShaderPass` (Runtime)、`DreamShaderCompiler` (Editor)、`DreamShaderEditor` (Editor) |
 | 源文件扩展名 | `.dsm` 材质 · `.dsf` 函数 · `.dsh` 头文件 · `.dss` 2.0 编译单元 · `.dsi` 材质实例 · `.dsp` Custom Pass 管线 |
@@ -188,7 +188,7 @@ DreamShader 将 **DreamShaderLang** 源文件——`.dsm`、`.dsf`、`.dsh`，�
 | [反编译器](tools/decompiler.md) | 把已有的材质、实例和 Custom Pass 管线导出为源文件 |
 | [VirtualFunction 工具](tools/virtual-function-tools.md) | 声明并同步已有的函数 |
 | [工作区与编辑器扩展](tools/workspace.md) | VSCode 工作区、VSCode 与 Rider 插件 |
-| [Package](tools/packages.md) | ``DShader/Packages`` 共享库 |
+| [Packages](tools/packages.md) | `DreamSource/Shader/Packages` 共享库 |
 | [Commandlet](tools/commandlet.md) | 无头编译与反编译 |
 | [编辑器 bridge](tools/bridge.md) | 请求文件、WebSocket 协议、产物 |
 | [AI 代理](tools/ai-agents.md) | 代理指南、技能、MCP 服务器、创作循环 |

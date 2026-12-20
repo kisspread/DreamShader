@@ -41,9 +41,11 @@ source path    ->  project-relative, forward slashes  ->  DreamShader.SourceFile
 | :-- | :-- |
 | 编辑 `M_Foo.dsm` | `M_Foo.dsm` |
 | 编辑被 `M_Foo.dsm` 和 `M_Bar.dsm` 导入的 `Common.dsh` | `M_Foo.dsm` 和 `M_Bar.dsm` 两者 |
-| 将项目移动到另一个目录，或在别处检出 | 无——这些块通过文件相对于项目目录的路径来命名每个文件，就像 `DreamShader.SourceFile` 那样 *(2.0.0 – 2.1.0 通过其绝对路径命名，因此每个源都会重建)*。项目目录之外的源仍通过其绝对路径命名 |
+| 将项目移动到另一个目录，或在别处检出 | 无——这些块通过文件相对于项目目录的路径来命名每个文件，正如 `DreamShader.SourceFile` 所做的那样 *(2.0.0 – 2.1.0 通过其绝对路径命名，于是每个源都会重建)*。项目目录之外的源相对于包含它的 DreamShader 根目录命名，或以其文件名命名 *(2.2.0 之后；之前则通过其绝对路径)* |
 | 重命名源文件 | 存储的路径不再匹配，因此不会跳过任何内容 |
+| 将项目的源文件从 `DShader/` 移动到 `DreamSource/Shader/`（[迁移](../settings/project.md#dreamsource-layout)） | 项目目录内的**每个**源文件：其相对于项目目录的路径已改变，因此每个都会重建一次。项目中移动其自身 `DShader/` 的插件会以相同方式重建其资产；通过根（`Plugin.X:` 或 `Game:`）拼写的源文件会保持其拼写 |
 | 重新格式化空白或编辑注释 | 哈希——文本按字节逐一比较，而非按语义比较 |
+| 用 CRLF 行尾检出源文件而不是 LF（Windows 上 Git 的 `core.autocrlf`），或反过来 | 无——哈希前行尾统一成 LF，同一提交的两种检出得出同一个键 *（2.3.0 之后；2.3.0 及以前 CR 也被哈希，两种检出会互相把对方生成的资产重建并重存）。改动前由 CRLF 检出盖戳的资产仍算最新：在下次重建之前，旧键与新键一样被接受* |
 | 更改 **Default Compiler Backend** | **每个**源 *(自 1.8.0 起)* |
 | 更改着色模型 / 混合模式 / 域**映射** | **每个**源 *(自 1.8.0 起)* |
 | 升级插件或引擎 | **每个**源 *(自 1.8.0 起)* |
@@ -106,10 +108,13 @@ source path    ->  project-relative, forward slashes  ->  DreamShader.SourceFile
 
 | 键 | 值 |
 | :-- | :-- |
-| `DreamShader.SourceFile` | 源路径相对于项目目录的路径，使用正斜杠。项目外的源保留其绝对路径。 |
+| `DreamShader.SourceFile` | 源路径相对于项目目录，使用正斜杠。对于项目外的源：`<root>:<path>`，相对于包含它的 DreamShader 根目录（`Game:…`、`Plugin.<Name>:…`），当没有根目录包含它时则仅用文件名 *(2.2.0 之后；之前此类源保留其绝对路径)*。 |
 | `DreamShader.SourceHash` | 八位十六进制 CRC32。仅在非空时写入。 |
 
 存储 *项目相对* 路径是故意的：在另一台机器上的检出，或移动后的项目目录，仍会将其生成的资产识别为自己的——[所有权守卫](regeneration.md#ownership-guard) 和 *Make Ephemeral* 会读取此键。哈希随它一起传递：构建键按相同的项目相对路径命名每个文件，因此在另一位置的检出会跳过已是最新的内容 *（2.0.0 – 2.1.0 在那里使用绝对路径，这样的检出会重建每个资产一次）*。
+
+> [!NOTE]
+> *(2.2.0 之后)* DreamShader 写入生成资产的任何内容都不会指明构建它的机器：生成资产会被提交，而且往往提交到与其源不同的另一个仓库，而绝对路径会把盘符和用户目录带入每一个这样的资产。ThinCustom 实例自身的 `SourceFilePath`、pass 管线的源、`DreamShader.SourceSpans` 以及 Custom 节点代码中的 `// Begin DreamShader source:` 标记都使用同样的写法。一直到 2.2.0，ThinCustom 实例都将绝对路径存储在 `SourceFilePath` 中，每个保存的实例都带着它。这样的实例已不是当前状态：它下次编译时会从同一源重建一次，路径便离开该资产；在那之前，仍会读取绝对路径来找到它的源。生成器版本没有变动，因此其他内容都不会重建。
 
 哪些资产会被标记，以及何时：
 
@@ -143,7 +148,7 @@ ThinCustom 实例还会将源路径和哈希作为只读 `UPROPERTY` 携带—�
 | 2 | 资产存在且新计算的哈希非空 |
 | 3 | 存储的 `DreamShader.SourceFile` 存在且非空 |
 | 4 | 存储的源路径等于正在编译的源的项目相对路径，**忽略大小写** |
-| 5 | 存储的 `DreamShader.SourceHash` 等于新哈希，**区分大小写** |
+| 5 | 存储的 `DreamShader.SourceHash` 等于新哈希，**区分大小写**；对 CRLF 行尾的源，也接受 DreamShader 2.3.0 及以前把 CR 一起哈希得出的键 *（2.3.0 之后）* |
 
 跳过被报告为信息 [`DSH8237`](../diagnostics/DSH8xxx.md#dsh8237)，并且产品结果行读取 `Skipped {ObjectPath} from {File}; source hash is unchanged (build key {BuildKey}).` 在比较哈希之前，如果另一个编辑器拥有写入此项目生成资产的权限，则一次可能写入磁盘的构建会被跳过（[`DSH8209`](../diagnostics/DSH8xxx.md#dsh8209)）。
 
@@ -210,12 +215,12 @@ ThinCustom 实例还会将源路径和哈希作为只读 `UPROPERTY` 携带—�
 ## 示例
 
 ```c
-// DShader/Common.dsh
+// DreamSource/Shader/Common.dsh
 Function float Remap01(in float value) { return saturate(value * 0.5 + 0.5); }
 ```
 
 ```c
-// DShader/M_Ramp.dsm
+// DreamSource/Shader/M_Ramp.dsm
 import "Common.dsh";
 
 Shader(Name="Materials/M_Ramp")
@@ -239,7 +244,7 @@ save Common.dsh      (the header builds nothing; it queues M_Ramp.dsm, whose key
 生成实例上的元数据：
 
 ```text
-DreamShader.SourceFile   DShader/M_Ramp.dsm
+DreamShader.SourceFile   DreamSource/Shader/M_Ramp.dsm
 DreamShader.SourceHash   9f2c41ab
 ```
 

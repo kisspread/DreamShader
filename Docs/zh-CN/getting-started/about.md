@@ -7,8 +7,8 @@ DreamShader 是一个 Unreal Engine 插件，把 DreamShaderLang 源文件编译
 
 | | |
 | --- | --- |
-| 版本 | `2.2.0` —— 描述文件 `Version` `220`，`IsBetaVersion` `false` |
-| 引擎 | Unreal Engine `5.3` – `5.8`，Win64；Custom Pass 需要 `5.8` —— `2.2.0` 实际对哪些引擎验证过见[引擎支持](#engine-support) |
+| 版本 | `2.3.0` —— 描述文件 `Version` `230`，`IsBetaVersion` `false` |
+| 引擎 | Unreal Engine `5.3` – `5.8`，Win64；Custom Pass 需要 `5.8` —— `2.3.0` 实际对哪些引擎验证过见[引擎支持](#engine-support) |
 | 模块 | `DreamShaderLang`、`DreamShader`、`DreamShaderPass`（Runtime），`DreamShaderCompiler`、`DreamShaderEditor`（Editor） |
 | 源文件 | `.dss` 2.0 编译单元 · `.dsi` 材质实例 · `.dsp` Custom Pass 管线 · `.dsm` 1.x 材质 · `.dsf` 1.x 函数 · `.dsh` header |
 | 插件依赖 | `WebSocketNetworking`、`SQLiteCore` |
@@ -32,7 +32,7 @@ Unreal 材质图一旦变大，就很难 review、diff、复用和迁移。Dream
 | 1.x 源文件要升级 | `dsc migrate` 改写成 `.dss`，写盘之前先证明构建出同一张图（自 2.0.0 起） |
 | 生成的资产追溯不到来源 | `DreamShader.SourceFile` 和 `DreamShader.SourceHash` 写进 package 元数据 |
 | 一次重建把手改的资产悄悄覆盖了 | 输出指纹 `DreamShader.OutputDigest` 拦下这次重建，并给出 Revert / Adopt / Detach（自 1.8.0 起） |
-| 插件想自带自己的材质源码 | 每个带 `DShader` 目录的已启用插件贡献一个源码根（自 1.6.0 起） |
+| 插件想自带自己的材质源码 | 每个带 `DreamSource/Shader` 目录的已启用插件贡献一个源码根（自 1.6.0 起） |
 | 图里想写真正的表达式和控制流 | `.dss`：带声明的 HLSL，一个 `export` 一个资产（自 2.0.0 起） |
 | 材质实例只能在面板里一项项勾 | `.dsi`：父材质和覆盖项写成文本（自 2.0.0 起） |
 | 想要引擎没有的渲染 pass —— 描边遮罩、模糊、屏幕空间效果、写数据纹理的 compute | `.dsp` Custom Pass 管线，不改引擎（自 2.1.0 起），在（自 UE 5.8 起） |
@@ -63,7 +63,7 @@ Unreal 材质图一旦变大，就很难 review、diff、复用和迁移。Dream
 
 ## 引擎支持
 
-`2.2.0` 已用单插件 `RunUAT BuildPlugin` 在 Win64 上对 `5.5`、`5.6` 和 `5.8` 验证。`5.7` 最后一次验证是在 `1.8.0`：之后加的引擎开关都直接问引擎自己的头文件或类型，而不是看版本号，所以 5.7 不需要单独的答案。`5.3` 和 `5.4` 源码兼容，但新版 MSVC 工具链编不过这两个引擎 —— 失败发生在引擎头文件里，还没轮到插件代码；见[安装 ▸ 引擎兼容性](installation.md#engine-compatibility)。
+`2.3.0` 已用单插件 `RunUAT BuildPlugin` 在 Win64 上针对 `5.5`、`5.6` 和 `5.8` 验证。`5.7` 最后一次验证是在 `1.8.0`：此后新增的每个引擎开关都是询问引擎自身的头文件或类型，而不是看版本号，所以 5.7 不需要单独的答案。`5.3` 和 `5.4` 源码兼容，但新版 MSVC 工具链无法构建这两个引擎 —— 失败发生在引擎头文件中，还没轮到插件代码；见[安装 ▸ 引擎兼容性](installation.md#engine-compatibility)。
 
 功能可用性随引擎版本不同。插件二进制按引擎编译，所以把项目升级到新引擎意味着要重新编译插件。
 
@@ -81,7 +81,7 @@ Unreal 材质图一旦变大，就很难 review、diff、复用和迁移。Dream
 
 ## 各部分由谁实现
 
-DreamShader 实际上是两个独立产品，通过 `<Project>/Saved/DreamShader/Bridge/` 下的文件和一个本地回环 WebSocket 通信。
+DreamShader 实际上是两个独立产品，通过 `<Project>/Intermediate/DreamSource/shader.db`、`<Project>/Intermediate/DreamSource/Shader/Bridge/` 下的文件和一个本地回环 WebSocket 通信。
 
 | 能力 | 由谁实现 |
 | --- | --- |
@@ -89,12 +89,12 @@ DreamShader 实际上是两个独立产品，通过 `<Project>/Saved/DreamShader
 | 菜单、工具栏、右键菜单、Material Content Browser 标签页 | Unreal 插件 |
 | 预览渲染和 PNG 帧 | Unreal 插件 |
 | Custom Pass 运行时 | Unreal 插件（`DreamShaderPass`） |
-| 创建 `DShader/Packages`、`import` / `#include` 解析、编译排除 | Unreal 插件 |
+| 创建 `DreamSource/Shader/Packages`、`import` / `#include` 解析、编译排除 | Unreal 插件 |
 | 高亮、补全、Hover、跳转、本地诊断 | 编辑器扩展 |
 | 预览的相机控制与帧确认 | 编辑器扩展 |
 | `dreamshader.package.json`、`dreamshader.lock.json`、安装 / 更新 / 商店 | 编辑器扩展 |
 
-插件的 C++ 从不读取这两个 Package 文件。一个 Package 之所以能被解析，仅仅因为它的文件在 `DShader/Packages` 下。
+插件的 C++ 从不读取这两个 Package 文件。一个 Package 之所以能被解析，仅仅因为它的文件在 `DreamSource/Shader/Packages` 下。
 
 <a id="repositories"></a>
 
@@ -115,4 +115,4 @@ DreamShader 实际上是两个独立产品，通过 `<Project>/Saved/DreamShader
 - [第一个材质](first-material.md) —— 写一个 `.dss`，然后找到它
 - [日常工作流](workflow.md) —— 编译循环
 - [Custom Pass](../language-v2/passes.md) —— `.dsp` 管线
-- [更新日志](../changelog/dreamshader.md) —— `2.2.0` 改了什么
+- [更新日志](../changelog/dreamshader.md) —— `2.3.0` 改了什么

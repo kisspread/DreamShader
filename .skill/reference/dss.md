@@ -22,16 +22,16 @@ A `.dss` is **HLSL with declarations**: parameters are `uniform`s, metadata ride
 | `.dsp` | `#pragma pipeline`, `buffer`s, `pass`es | one Custom Pass pipeline, UE 5.8+ — [`dsp.md`](dsp.md) |
 | `.dsh` | shared helpers, included by `#include`; may hold 2.0 and 1.x declarations | nothing on its own |
 
-**Where the asset lands:** under `/Game`, at the file's folder relative to its source root (`DShader/`), named
-after the `export` function. `DShader/UI/M_Panel.dss` with `export void M_Panel(…)` builds `/Game/UI/M_Panel`. A
-file under a plugin's `DShader/` builds under the plugin's mount point. `/// @name Other` renames the asset;
+**Where the asset lands:** under `/Game`, at the file's folder relative to its source root (`DreamSource/Shader/`), named
+after the `export` function. `DreamSource/Shader/UI/M_Panel.dss` with `export void M_Panel(…)` builds `/Game/UI/M_Panel`. A
+file under a plugin's `DreamSource/Shader/` builds under the plugin's mount point. `/// @name Other` renames the asset;
 `/// @name /Game/Some/Path/M_X` puts it at that exact path. Details:
 [Asset paths](https://shader.toolchain.64hz.cn/en/docs/generation/asset-paths/).
 
 ## 2. A material
 
 ```hlsl
-// DShader/UI/M_ScanlinePanel.dss -- scanlines and a glow band that scrolls down the panel
+// DreamSource/Shader/UI/M_ScanlinePanel.dss -- scanlines and a glow band that scrolls down the panel
 #pragma material(Domain = UI, BlendMode = Translucent, ShadingModel = Unlit)
 
 /// @group Scanline|Style   @sort 10   @desc Base panel colour; alpha scales the opacity
@@ -81,6 +81,16 @@ static const <Type> <Name> = <value>; // a constant, folded where it is used
 | `@name Real Name` | the parameter's name in the engine — the identifier when absent. A name that is not an identifier goes here, and so does the old name when the identifier is renamed, which keeps every material instance's override |
 | `@static` | on a `uniform bool`: a static switch instead of a dynamic scalar (`DSH7223` on anything else) |
 | `@default /Game/T_X` | a texture's default asset; `@sampler` sets its sampler type |
+
+In `.dss`, write `@group` once for consecutive uniforms. A new `@group` switches groups. A blank line
+or a non-uniform declaration ends the group. All other tags apply only to their own declaration.
+
+```hlsl
+/// @group Distortion|Basic
+uniform float Strength = 0.035;
+uniform float Tiling = 4.5;
+uniform float Speed = 0.18;
+```
 
 Several tags share a line: `/// @group Look   @sort 10   @desc Base colour`. A tag that does not apply is a
 warning (`DSH7224`), a repeated one `DSH7229`; an unknown tag is passed to the node by its engine property name.
@@ -145,7 +155,7 @@ Two identical calls are one node, so there is no reason to store a node in a var
 ## 7. Instances — `.dsi`
 
 ```hlsl
-// DShader/UI/MI_ScanlinePanel_Red.dsi
+// DreamSource/Shader/UI/MI_ScanlinePanel_Red.dsi
 #pragma instance(Parent = "M_ScanlinePanel", BlendMode = Translucent)
 
 uniform float4 Tint = float4(1.0, 0.2, 0.15, 1.0);

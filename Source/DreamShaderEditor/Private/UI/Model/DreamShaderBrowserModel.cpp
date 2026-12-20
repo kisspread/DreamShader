@@ -186,20 +186,10 @@ namespace UE::DreamShader::Editor::Private
 
 	namespace
 	{
-		// The stamp is project-relative so a checkout elsewhere recognizes its own assets; only a
-		// source outside the project directory is stored absolute. Mirrors the bridge's resolution.
+		// The stamp is machine-independent so a checkout elsewhere recognizes its own assets.
 		FString StampedSourcePathToAbsolute(const FString& StampedPath)
 		{
-			if (StampedPath.IsEmpty())
-			{
-				return FString();
-			}
-			FString AbsolutePath = StampedPath;
-			if (FPaths::IsRelative(AbsolutePath))
-			{
-				AbsolutePath = FPaths::Combine(FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()), StampedPath);
-			}
-			return UE::DreamShader::NormalizeSourceFilePath(AbsolutePath);
+			return ::UE::DreamShader::Editor::Private::ResolveStampedSourcePath(StampedPath);
 		}
 	}
 
@@ -402,7 +392,7 @@ namespace UE::DreamShader::Editor::Private
 
 	void FDreamShaderBrowserModel::RefreshAll()
 	{
-		// Creating <Plugin>/DShader is the first thing anyone does with plugin sources, and the root
+		// Creating <Plugin>/DreamSource/Shader is the first thing anyone does with plugin sources, and the root
 		// list is cached, so without this the folder stays invisible until the next editor start.
 		UE::DreamShader::RefreshSourceShaderRoots();
 
@@ -717,8 +707,9 @@ namespace UE::DreamShader::Editor::Private
 		// the code, and from the inputs, a compile stamps -- the preprocessed file and every header, the defines they
 		// read, a `.dsi`'s parent -- so a current asset reads UpToDate and a rebuild always makes a stale one current.
 		FString SourceHash;
+		FString LegacySourceHash;
 		FText ResolveError;
-		if (!ResolveGeneratedAssetProduct(Source.FilePath, /*bMaterialOnly*/ false, Source.ResolvedObjectPath, SourceHash, ResolveError))
+		if (!ResolveGeneratedAssetProduct(Source.FilePath, /*bMaterialOnly*/ false, Source.ResolvedObjectPath, SourceHash, ResolveError, &LegacySourceHash))
 		{
 			Source.Status = EBrowserSourceStatus::Unresolved;
 			Source.StatusDetail = ResolveError;
@@ -737,7 +728,7 @@ namespace UE::DreamShader::Editor::Private
 
 		Source.StatusDetail = FText::FromString(Source.ResolvedObjectPath);
 
-		if (IsGeneratedAssetSourceCurrent(Asset, Source.FilePath, SourceHash))
+		if (IsGeneratedAssetSourceCurrent(Asset, Source.FilePath, SourceHash, LegacySourceHash))
 		{
 			Source.Status = EBrowserSourceStatus::UpToDate;
 			return;

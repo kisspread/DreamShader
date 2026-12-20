@@ -4,6 +4,35 @@
 
 ### Added
 
+- **Consecutive `.dss` uniforms can share one `@group`** (#106). A new `@group` switches groups.
+  A blank line or a different kind of declaration ends the run. In existing files, add a blank line
+  before any untagged uniform that should stay outside the preceding group.
+
+### Fixed
+
+- **A CRLF and an LF checkout of the same sources no longer rebuild each other's assets.** The build key hashed
+  the source and header text with its line endings as read, so a project checked out with CRLF (Git
+  `core.autocrlf` on Windows) and one checked out with LF disagreed about every asset: whichever had not built it
+  called it stale, and the editor regenerated and resaved it at startup with nothing changed. Line endings are
+  now made LF before hashing. A key computed from LF text is unchanged, so nothing built from an LF checkout is
+  rebuilt; an asset stamped from a CRLF checkout by an earlier version is still current, because the old key is
+  accepted beside the new one until the asset is next rebuilt.
+- **Building a material function that breaks a material no longer logs "Failed to find material attribute,
+  PropertyType: 34".** Every custom output attribute the engine registers reflects as `MP_CustomOutput`, and
+  matching the Break pins asked the attribute table for that property's id, once per custom output on every such
+  function. Break has no pin for a custom output, so it is no longer looked up.
+
+## 2.3.0 - 2026-12-03
+
+### Added
+
+- **A one-page cheat sheet and the diagnostics as JSON.** `Docs/cheatsheet.md` puts the 2.0 language on one page —
+  the file kinds, a material, a UI material, parameters, `#pragma material`, expressions, functions, instances, a
+  `.dsp` — and ends with the codes that cost authors the most time. Its complete sources are compiled by the test
+  suite. `Docs/diagnostics/codes.json` holds every `DSHnnnn` with its severity, stage, message, meaning, fix and
+  documentation link. Both are generated (`.skill/gen-knowledge.ps1`), checked by CI, and listed first and last
+  in `Resources/DreamMCP.json`'s reference documents.
+
 - **`dsc.ps1 info` prints what a bug report needs.** The plugin version and commit, the engine version and whether
   it is an installed or a source build, the OS, the UI language and the PowerShell version, one `key : value` line
   each. It starts no engine, prints no path, and writes `unknown` for what it cannot find, so it also runs from a
@@ -31,6 +60,35 @@
 
 ### Changed
 
+- **Sources move to `DreamSource/Shader/`, and the source directory is a setting of its own.** Every Dream plugin
+  now keeps its sources side by side under one project folder, `DreamSource/`. The project's DreamShader sources
+  default to `DreamSource/Shader/` — with their `Packages/`, `.dreampass/`, `dreamshader.lock.json` and
+  `DreamShader.code-workspace` — set in *Project Settings ▸ Dream Source ▸ Shader* (`Config/DefaultDreamSource.ini`,
+  `[/Script/DreamShader.DreamShaderSourceSettings] SourceDirectory`); a change takes effect after an editor
+  restart. A plugin ships its sources in `<Plugin>/DreamSource/Shader/`. The old setting is shown as *Source
+  Directory (Deprecated)* and is still read while the new one is left at its default, unless it holds the old
+  default `DShader`. Nothing breaks: a project or plugin with only a `DShader/` folder keeps using it, with a
+  deprecation warning in the log; when both exist, `DShader/` is ignored with a warning to merge it. The editor
+  that owns the bridge offers to move `DShader/` — **Migrate** moves the folder, rebases the workspace file's
+  folder paths that lead outside it (one inside it keeps its path) and deletes the old bridge state, then asks for
+  a restart; until then new sources and the workspace file go to the new folder, so nothing recreates `DShader/`.
+  **Don't show again** silences it on this machine. Moving the sources rebuilds every asset generated from a source
+  inside the project directory once, because its metadata spells the path relative to the project directory;
+  commit the rebuilt assets with the move. The generated shader directory defaults to
+  `Intermediate/DreamSource/Shader/GeneratedShaders`, and the old default reads as the new one. See
+  [DreamSource layout](Docs/settings/project.md#dreamsource-layout).
+- **What the editor tells editor extensions is one SQLite file, `Intermediate/DreamSource/shader.db`.** It replaces
+  `Saved/DreamShader/Bridge/bridge.db`, the JSON manifests beside it (`material-expressions`, `settings`,
+  `pass-keys`, `substrate-builtins`, `preprocessor-defines`, the builtin catalog, `preview`), `diagnostics.json` with
+  its `diagnostics/` shards, and the symbol indices under `Saved/DreamShader/Index/`: the manifests are rows of a
+  `documents` table, the diagnostics one row per file, the symbol index one row per source in `source_index`, and a
+  `meta` table carries a revision per part so a reader reloads only what changed. The file is never deleted — a
+  language server may hold it open; a new bridge owner empties the previous session's diagnostics and preview
+  result, and closing the editor leaves the last diagnostics in place, as `diagnostics.json` did. Request files,
+  `status.json` and `owner.lock` move to `Intermediate/DreamSource/Shader/Bridge/`, preview images to
+  `Intermediate/DreamSource/Shader/Preview/`. `dsc index` and `dsc export-catalog` write the database too, and
+  files only with `-Out`. An editor extension from before this reads the old folder and sees nothing new; update it
+  with the plugin. See [Bridge](Docs/tools/bridge.md#shaderdb).
 - **An HLSL pass at `BeginView` can read `View`.** The renderer makes a view's uniform buffer only after
   `BeginView`, so a `compute` pass or a `fullscreen` pass with HLSL could not use `View` there: a use was a compile
   error at its line, or `DSH8318` when it came through the file's `hlsl` block, and a pass that needed the camera had
@@ -42,6 +100,63 @@
   next time it compiles.
 
 ### Fixed
+
+- **A generated asset no longer holds the path of the machine that built it.** A ThinCustom material's instance
+  kept the absolute path of its source in its own `SourceFilePath`, so every saved `.dss` material carried a drive
+  and a user directory into whatever repository committed it; a source outside the project put its absolute path
+  into `DreamShader.SourceFile`, `DreamShader.SourceSpans` and the Custom node code as well. Every one of them now
+  spells the source the way `DreamShader.SourceFile` already did for a source in the project: relative to the
+  project directory, and for a source outside it relative to the DreamShader root that holds it
+  (`Plugin.<Name>:…`, `Game:…`) or by its file name alone. An instance that still holds an absolute path is not
+  current, so its next compile rebuilds it once and the path leaves the asset; until then it is still read to find
+  the source. Nothing else rebuilds: the stamp of a source inside the project is spelled as before, and the
+  generator version did not move. See [Caching](Docs/generation/caching.md#where-the-metadata-lives).
+
+- **Rebuilding a material function no longer makes what calls it read as hand-edited.** A material function that
+  called another one, through a `VirtualFunction` for one, read as `Diverged` once the function it called had been
+  rebuilt, and its next compile was refused (`DSH8207`, carrying `DSH8115`); a material or function that called one
+  did so as soon as that function gained an input, wherever it went, or an output ahead of the ones in use. The digest
+  named a call's inputs as the Material Editor shows them, `Name (Type)`, and the type is there only while the call
+  node still points at the called function's input nodes, which a rebuild replaces; it also listed every input of the
+  call, connected or not, and counted inputs and outputs by position. It now records what
+  the caller owns: the function it calls, its connected inputs by pin name, and the output each reader takes by
+  name. Wiring a call differently by hand still reads as `Diverged`. The digest format moves to `DSD6`, so every
+  generated asset reads as `Unstamped` once and is restamped by its next rebuild. See
+  [Divergence](Docs/generation/divergence.md#what-counts-as-a-hand-edit).
+
+- **A generated function keeps reading the right output of a function it calls when that function gains one.** When
+  a called function got an output ahead of the one in use, refreshing the call — which a material does when it
+  recompiles — left what read the call at the same position, so it read the new output instead. Unreal moves those
+  readers only for a node that knows the function it is in, and the generator did not tell a function's nodes, as
+  the Material Editor does. A function generated before this keeps its old nodes until it is rebuilt.
+
+- **A StaticSwitch between static bools decompiles and rebuilds as a static switch.** A graph has no static `||`, so
+  `UseA || UseB` is a StaticSwitch on `UseA` between a StaticBool `true` and a StaticSwitch on `UseB`, and a third
+  StaticSwitch can switch on the result — Ultra Dynamic Sky's `Surface_Weather_Effects` does exactly this. A switch
+  between two bools was typed as a number, so the outer switch's condition was not static: the decompile was
+  `DSH4319` and a rebuild made an If. The builder and the decompiler now ask one question for what is a static bool
+  — a `/// @static` uniform, a StaticBool pin, logic over those, a StaticSwitch between two of them and a reflected
+  node whose output is a StaticBool — and a switch between two bools is a bool.
+
+- **A static condition chooses between two whole materials.** Assigning a different whole `MaterialAttributes` set
+  in the two arms of an `if` was `DSH4375` whatever the condition. Under a static condition the two sets are now one
+  StaticSwitch between them, which the engine's StaticSwitch hands on; a run-time choice between two materials is
+  still `DSH4375`. See [`if` / `else`](Docs/graph/if.md).
+
+- **`&&`, `||` and `!` over static bools compile.** Over numbers they are a Multiply, a Max and `1 - x`; over static
+  bools the engine refuses all three (`Failed to cast float input to static bool type`) and a StaticSwitch reading
+  one cannot switch. They are now StaticSwitch nodes between StaticBools, and the decompiler reads them back as the
+  operators.
+
+- **A pass that reads a member `View` does not have is told so.** `View.WorldCameraOrigin` in a pass's HLSL failed
+  the pre-check with `undeclared identifier 'View'` and the note that a binding name may clash, which read as the
+  view being missing. The view is there; the member is not: the engine turns `View.Member` into the buffer's own
+  name for that member, so an unknown one reaches the shader compiler as `View` itself, and with large world
+  coordinates the camera's world position is on `PrimaryView` (`DFHackToFloat(PrimaryView.WorldCameraOrigin)`).
+  DSH8322 now names the member, lists the buffer's members with a similar name, and for `View` says where the
+  world-space values are. The same holds for any uniform buffer a pass reads. Two more things that made the report
+  hard to read are gone: an FXC error that names a column range (`(12,30-33)`) is said at its line instead of at the
+  pass, and a compile that failed no longer lists its warnings as errors beside the real one.
 
 - **Two Dream plugins in one DreamMCP host no longer cap each other's jobs.** A host caps its frame rate at 15
   while idle and lifts the cap while a job runs; each plugin decided from its own endpoint alone, so when one went
