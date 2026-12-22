@@ -84,7 +84,8 @@ namespace UE::DreamShader::Editor::Private
 		FString& OutPackageName,
 		FString& OutObjectPath,
 		FString& OutAssetLeafName,
-		FDreamShaderError& OutError);
+		FDreamShaderError& OutError,
+		const FString& SourceFilePath = FString());
 	/**
 	 * Fills in the `Root` of every block in `Definition` that declared none, when the source file
 	 * lives under a plugin source root: the asset then defaults to the plugin that ships the source

@@ -37,13 +37,13 @@ namespace UE::DreamShader
 		bool bIsProjectRoot = false;
 
 		/**
-		 * Whether the owning plugin is one this project may generate into -- see
-		 * IsProjectContentPlugin. False for an engine or marketplace plugin, whose mount the
-		 * plugin-root resolver refuses (gate 3, DSH8090): its sources are still discovered, compiled
-		 * and browsable, but the assets they describe ship with that plugin, not with the project
-		 * that happens to have it installed. False on the project root, which has no plugin.
+		 * Project ownership for cook diagnostics. An engine plugin can resolve its own mount
+		 * without becoming project-owned or making its source files writable.
 		 */
 		bool bIsProjectPlugin = false;
+
+		/** An enabled engine plugin, including Marketplace plugins installed in the engine. */
+		bool bIsEnginePlugin = false;
 
 		/**
 		 * Whether editor features that rewrite source files in place (VirtualFunction sync) may touch
@@ -117,14 +117,11 @@ namespace UE::DreamShader
 	DREAMSHADER_API bool IsWritableSourceFilePath(const FString& InPath);
 
 	/**
-	 * Whether assets may be generated into `InPlugin`'s content: it must be a project plugin
+	 * Whether the host project owns this plugin: it must be a project plugin
 	 * (`EPluginType::Project`) whose base directory is under `<Project>/Plugins`.
 	 *
-	 * Gate 3 of the plugin-root resolver asks exactly this and refuses everything else with DSH8090
-	 * (see Docs/generation/asset-paths.md). It is also what separates a source this project owns from
-	 * one that merely happens to be enabled: an engine or marketplace plugin's sources describe
-	 * assets that plugin ships itself, so a host project reports a failure to generate one instead of
-	 * aborting the cook over it -- see FDreamShaderSourceRoot::bIsProjectPlugin.
+	 * The engine-plugin self-mount exception is separate from ownership. See
+	 * FDreamShaderSourceRoot::bIsProjectPlugin and Docs/generation/asset-paths.md.
 	 */
 	DREAMSHADER_API bool IsProjectContentPlugin(const IPlugin& InPlugin);
 

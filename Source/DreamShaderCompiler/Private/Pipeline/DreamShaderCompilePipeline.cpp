@@ -1163,6 +1163,10 @@ namespace UE::DreamShader::Editor::Compiler
 			// The emit asks too: a cancel that lands while a graph is torn down is rolled back there (DSH8298).
 			EmitContext.IsCancelled = IsCancelledNow;
 
+			// Installed plugins ship their products. Startup, dependency scans and host cooks
+			// must not resave shared engine packages, even on a forced bulk rebuild.
+			const FDreamShaderSourceRoot* OwnerRoot = FindSourceRootForFile(SourceFilePath);
+			const bool bUseShipped = OwnerRoot && OwnerRoot->bIsEnginePlugin && !Options.bIncludeNoGeneration;
 			for (const int32 ProductIndex : EmitOrder)
 			{
 				if (IsCancelledNow())
@@ -1174,19 +1178,35 @@ namespace UE::DreamShader::Editor::Compiler
 
 				// NoGeneration: only a compile that names the source builds the asset. Any other leaves it as it is on disk,
 				// and a same-file caller emitted after it references that asset, through the table the emit below fills.
-				if (Product.bNoGeneration && !Options.bIncludeNoGeneration)
+				if (bUseShipped || (Product.bNoGeneration && !Options.bIncludeNoGeneration))
 				{
 					FString PackageName;
 					FString ObjectPath;
 					FString LeafName;
 					FDreamShaderError DestinationError;
-					UObject* Existing = ResolveIRProductObjectPath(Product, SourceFilePath, PackageName, ObjectPath, LeafName, DestinationError)
-						? FindOrLoadDreamShaderPipelineAsset<UObject>(ObjectPath)
-						: nullptr;
+					if (!ResolveIRProductObjectPath(Product, SourceFilePath, PackageName, ObjectPath, LeafName, DestinationError))
+					{
+						OutResult.Diagnostics.Error(TEXT("DSH8200"), Product.Source.Span, FText::Format(
+							LOCTEXT("ResolveDestinationFailed", "'{0}' does not resolve to a valid asset path. {1}"),
+							FText::FromString(Product.Name), FText::FromString(DestinationError.Message)));
+						return false;
+					}
+					UObject* Existing = FindOrLoadDreamShaderPipelineAsset<UObject>(ObjectPath);
 					const FString DisplayPath = ObjectPath.IsEmpty() ? Product.Name : ObjectPath;
 
 					OutResult.NoGenerationProducts.Add(ProductIndex);
-					if (Existing)
+					if (bUseShipped)
+					{
+						OutResult.bUsingShippedAssets = true;
+						if (!Existing)
+						{
+							OutResult.NoGenerationMissingProducts.Add(ProductIndex);
+							OutResult.Diagnostics.Warning(TEXT("DSH8278"), Product.Source.Span, FText::Format(
+								LOCTEXT("PluginAssetMissing", "Missing installed plugin asset '{0}'. Compile '{1}' by name to build it."),
+								FText::FromString(DisplayPath), FText::FromString(SourceFilePath)));
+						}
+					}
+					else if (Existing)
 					{
 						OutResult.Diagnostics.Info(TEXT("DSH8277"), Product.Source.Span, FText::Format(
 							LOCTEXT("NoGenerationLeftAlone", "'{0}' was left alone: '{1}' marks it NoGeneration, and only a compile that names the file builds it."),
@@ -1421,6 +1441,14 @@ namespace UE::DreamShader::Editor::Compiler
 				: nullptr;
 			const FString& AssetPath = Result.ProductAssetPaths[Slot];
 
+			if (Result.bUsingShippedAssets)
+			{
+				Lines.Add(FString::Printf( /* I18N-EXEMPT: wire form, beside the hash-skip line */
+					TEXT("%s %s from %s."),
+					Result.NoGenerationMissingProducts.Contains(ProductIndex) ? TEXT("Missing installed asset") : TEXT("Using installed asset"),
+					*AssetPath, *Result.SourceFilePath));
+				continue;
+			}
 			const EDreamShaderLang2EmitOutcome Outcome = ClassifyLang2ProductEmitOutcome(Result, ProductIndex);
 			switch (Outcome)
 			{

@@ -176,6 +176,7 @@ namespace UE::DreamShader
 		TArray<FTextShaderGraphRegion> GraphRegions;
 		FTextShaderLayout Layout;
 		FString HLSL;
+		FString SourceFilePath;
 	};
 
 	struct FTextShaderVirtualFunctionDefinition
@@ -205,6 +206,8 @@ namespace UE::DreamShader
 		TArray<FTextShaderMaterialFunctionDefinition> MaterialFunctions;
 		TArray<FTextShaderVirtualFunctionDefinition> VirtualFunctions;
 		TArray<FString> Warnings;
+		/** Origin for mount validation, never taken from a user-supplied Root. */
+		FString SourceFilePath;
 
 		DREAMSHADER_API bool TryGetSetting(const TCHAR* Key, FString& OutValue) const;
 		DREAMSHADER_API FString GetSetting(const TCHAR* Key, const TCHAR* DefaultValue = TEXT("")) const;

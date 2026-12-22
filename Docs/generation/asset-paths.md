@@ -86,7 +86,7 @@ its `Shader` block to the default and pin one `ShaderFunction` to `/Game`.
 
 > [!NOTE]
 > The default is skipped, and the block falls back to `/Game`, when the owning plugin cannot host
-> generated content — it is not a project plugin under `<Project>/Plugins`, is disabled, declares no
+> generated content — it is disabled, declares no
 > `CanContainContent`, has no `Content` directory, or is unmounted. *(since 2.0.0)* The fallback is
 > silent: nothing is logged. An unresolvable inferred `Root` is never emitted as an error, because
 > the author never wrote one.
@@ -160,7 +160,7 @@ A `Root` that begins with `/` and is not one of the forms above is taken verbati
 
 The first segment must survive `SanitizeObjectName` unchanged, otherwise the destination fails with
 [`DSH8097`](../diagnostics/DSH8xxx.md#dsh8097). The mount point itself is not checked for existence
-here — an unmounted root fails later, at the `IsValidObjectPath` gate.
+here unless the name identifies an engine plugin. Engine plugin mounts use the ownership checks below.
 
 ### Branch — bare relative path
 
@@ -184,7 +184,7 @@ each has its own code, which the product's `DSH8200` quotes.
 | :-- | :-- | :-- |
 | 1 | The plugin name is non-empty and unchanged by `SanitizeObjectName` | [`DSH8095`](../diagnostics/DSH8xxx.md#dsh8095) (`Plugin.X`), [`DSH8096`](../diagnostics/DSH8xxx.md#dsh8096) (`Plugin/X`) |
 | 2 | A plugin with that name is known to the plugin manager | [`DSH8089`](../diagnostics/DSH8xxx.md#dsh8089) |
-| 3 | It is a **project** plugin, and its base directory is under the project's `Plugins` directory | [`DSH8090`](../diagnostics/DSH8xxx.md#dsh8090) |
+| 3 | It lives under the project's `Plugins` directory as a project plugin, or the file belongs to that engine plugin's own discovered source root | [`DSH8090`](../diagnostics/DSH8xxx.md#dsh8090) |
 | 4 | It is enabled | [`DSH8091`](../diagnostics/DSH8xxx.md#dsh8091) |
 | 5 | It can contain content | [`DSH8092`](../diagnostics/DSH8xxx.md#dsh8092) |
 | 6 | Its `Content` directory exists on disk | [`DSH8093`](../diagnostics/DSH8xxx.md#dsh8093) |
@@ -197,10 +197,12 @@ The root package path is the plugin's own mounted asset path — normalized to `
 slash, a forced leading slash. If that degenerates to empty or `/`, `/<PluginName>` is used.
 
 > [!NOTE]
-> Engine plugins and marketplace plugins installed under the engine directory are rejected by gate 3
-> even when they are enabled and mounted. Only plugins physically under `<Project>/Plugins` are
-> accepted. To write into an engine-side mount, use the explicit mount-root branch
-> (`Root="/SomeMount"`), which skips the plugin validator entirely.
+> An installed plugin can name its own mount using `Plugin.Foo`, `Plugin/Foo` or `/Foo`.
+> A file under `Foo/DreamSource/Shader/Sky/M_Clear.dss` defaults to `/Foo/Sky/M_Clear`.
+> A relative `@name` with folders supplies the complete path under the mount.
+> Project and sibling plugin files cannot claim that mount. Startup, bulk builds and cook reuse
+> shipped products. To regenerate a plugin asset deliberately, compile its source by name.
+> Older `Plugins/Foo/DShader/…` metadata follows the active source root after migration.
 >
 > A cook does not abort over such a source. Its products are the plugin's own — the plugin ships the
 > assets its sources describe — and no host project can generate into that mount or even edit the

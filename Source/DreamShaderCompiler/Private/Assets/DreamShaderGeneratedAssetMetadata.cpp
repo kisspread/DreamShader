@@ -160,6 +160,8 @@ namespace UE::DreamShader::Editor::Private
 			return Path;
 		}
 
+		// Standard filenames may be engine-relative even on the project's drive.
+		Path = FPaths::ConvertRelativePathToFull(Path);
 		const FString ProjectDir = GetProjectDirectoryForStamps();
 		if (!ProjectDir.IsEmpty() && FPaths::IsUnderDirectory(Path, ProjectDir))
 		{
@@ -171,7 +173,7 @@ namespace UE::DreamShader::Editor::Private
 		if (const UE::DreamShader::FDreamShaderSourceRoot* Root = UE::DreamShader::FindSourceRootForFile(Path))
 		{
 			FString RootRelative = Path;
-			if (FPaths::MakePathRelativeTo(RootRelative, *(Root->Directory + TEXT("/"))) && !RootRelative.StartsWith(TEXT("..")))
+			if (FPaths::MakePathRelativeTo(RootRelative, *(FPaths::ConvertRelativePathToFull(Root->Directory) + TEXT("/"))) && !RootRelative.StartsWith(TEXT("..")))
 			{
 				return MakeSourceRootToken(*Root) + TEXT(":") + RootRelative;
 			}
@@ -191,17 +193,19 @@ namespace UE::DreamShader::Editor::Private
 
 		FString Token;
 		FString RootRelative;
-		if (SplitStampRootToken(StampedPath, Token, RootRelative))
+		FString Path = StampedPath;
+		if (SplitStampRootToken(StampedPath, Token, RootRelative) && Token.Equals(ProjectRootToken, ESearchCase::IgnoreCase))
 		{
-			if (Token.Equals(ProjectRootToken, ESearchCase::IgnoreCase))
-			{
-				return UE::DreamShader::NormalizeSourceFilePath(FPaths::Combine(GetProjectDirectoryForStamps(), RootRelative));
-			}
+			Path = RootRelative;
+		}
+		else if (!Token.IsEmpty())
+		{
 			for (const UE::DreamShader::FDreamShaderSourceRoot& Root : UE::DreamShader::GetSourceShaderRoots())
 			{
 				if (MakeSourceRootToken(Root).Equals(Token, ESearchCase::IgnoreCase))
 				{
-					return UE::DreamShader::NormalizeSourceFilePath(FPaths::Combine(Root.Directory, RootRelative));
+					const FString Candidate = NormalizeSourceFilePath(FPaths::Combine(Root.Directory, RootRelative));
+					return IsPathUnderSourceDirectory(Candidate, Root.Directory) ? Candidate : FString();
 				}
 			}
 			// A root this project does not have: nothing on this machine is that file.
@@ -211,16 +215,40 @@ namespace UE::DreamShader::Editor::Private
 		// An absolute path is what an older DreamShader recorded for a source outside the project, and what a
 		// ThinCustom instance recorded for every source: still read, so such an asset finds its source until its
 		// next build rewrites the stamp (IsGeneratedAssetSourceCurrent).
-		if (!FPaths::IsRelative(StampedPath))
+		FPaths::NormalizeFilename(Path);
+		// MakeStandardFilename can spell a path relative to the executable (../../../...).
+		// Only a portable, tokenless stamp is relative to the project.
+		const FString Original = NormalizeSourceFilePath(IsPortableSourceStamp(Path)
+			? FPaths::Combine(GetProjectDirectoryForStamps(), Path) : Path);
+		// Older assets remember Plugins/Foo/DShader/... from the project that built them.
+		// Match the exact plugin folder, even if it moved to Engine/Plugins/Marketplace.
+		if (Path.StartsWith(TEXT("Plugins/")) || Path.Contains(TEXT("/Plugins/")))
 		{
-			return UE::DreamShader::NormalizeSourceFilePath(StampedPath);
+			for (const FDreamShaderSourceRoot& Root : GetSourceShaderRoots())
+			{
+				if (Root.PluginName.IsEmpty())
+				{
+					continue;
+				}
+				for (const TCHAR* Folder : { LegacySourceDirectoryName, PluginSourceDirectory })
+				{
+					const FString Marker = TEXT("/") + (Root.PluginName / Folder) + TEXT("/");
+					const int32 Start = Path.Find(Marker, ESearchCase::IgnoreCase, ESearchDir::FromEnd);
+					if (Start != INDEX_NONE)
+					{
+						const FString Candidate = NormalizeSourceFilePath(Root.Directory / Path.Mid(Start + Marker.Len()));
+						return IsPathUnderSourceDirectory(Candidate, Root.Directory) ? Candidate : FString();
+					}
+				}
+			}
 		}
-		return UE::DreamShader::NormalizeSourceFilePath(FPaths::Combine(GetProjectDirectoryForStamps(), StampedPath));
+		return Original;
 	}
 
 	bool IsPortableSourceStamp(const FString& StampedPath)
 	{
-		return FPaths::IsRelative(StampedPath) && !StampedPath.StartsWith(TEXT("/")) && !StampedPath.StartsWith(TEXT("\\"));
+		return FPaths::IsRelative(StampedPath) && !StampedPath.StartsWith(TEXT("/")) && !StampedPath.StartsWith(TEXT("\\"))
+			&& !StampedPath.StartsWith(TEXT("../")) && !StampedPath.StartsWith(TEXT("..\\"));
 	}
 
 	namespace

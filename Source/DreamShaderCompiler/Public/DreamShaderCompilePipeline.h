@@ -135,6 +135,8 @@ namespace UE::DreamShader::Editor::Compiler
 		 */
 		TArray<int32> NoGenerationProducts;
 		TArray<int32> NoGenerationMissingProducts;
+		/** A bulk run treats all products of a shared engine plugin as NoGeneration. */
+		bool bUsingShippedAssets = false;
 
 		bool bSucceeded = false;
 		/** True when the user pressed Cancel. Distinct from a failure: nothing was written either way, but nothing is WRONG. */

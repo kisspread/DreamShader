@@ -1021,7 +1021,7 @@ namespace UE::DreamShader::Editor::Compiler
 		FString ObjectPath;
 		FString AssetName;
 		FDreamShaderError DestinationError;
-		if (!Private::ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, DestinationError))
+		if (!Private::ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, DestinationError, Definition.SourceFilePath))
 		{
 			return Diagnostics.Error(TEXT("DSH8301"), ProductSpan, FText::Format(
 				LOCTEXT("PipelineDestinationFailed", "'{0}' does not resolve to a valid asset path. {1}"),

@@ -223,12 +223,8 @@ private:
 						return;
 					}
 
-					// Whether this file's products are this project's to build at all. A source under an
-					// engine or marketplace plugin's DShader folder belongs to that plugin: gate 3 refuses
-					// to generate into its mount (DSH8090), and the project may not edit the file either (a
-					// plugin root ships its sources as-is). That plugin ships the assets its sources
-					// describe, so a failure there is reported and the cook goes on -- the project's own
-					// sources, and those of its own plugins under <Project>/Plugins, stay fatal.
+					// An installed plugin ships its own products. A failure in its sources
+					// cannot be repaired by the host project and remains non-fatal to this cook.
 					const UE::DreamShader::FDreamShaderSourceRoot* const OwnerRoot =
 						UE::DreamShader::FindSourceRootForFile(Entry.SourceFile);
 					const bool bOwnedByProject = OwnerRoot == nullptr

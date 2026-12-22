@@ -107,7 +107,7 @@ Plugins/
 | Watchers | One watch per root, so a plugin's sources get *Auto Compile On Save* too |
 | Workspace | `DreamShader.code-workspace` has one `folders` entry per root — `"."` for the project, `Plugin: <Name>` for a plugin |
 | Material Content Browser | The **Root** column names *Project* or the owning plugin, and the search box matches root names — typing a plugin's name filters to everything it ships |
-| Cook | A failure under another plugin's own sources (a `Root` naming an engine or marketplace plugin, `DSH8090`) no longer aborts the host project's cook; it is logged as `[Cook] Not this project's to build` (since 2.1.2). The project's own sources still abort it |
+| Cook | Cook reuses assets shipped by installed engine plugins. A failure in those sources is reported separately. Failures in project-owned sources still abort the cook |
 
 **Warning:**
 

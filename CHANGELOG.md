@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- Installed plugin sources resolve their own mount and preserve subfolders. Bulk runs reuse
+  shipped assets. Source navigation follows plugins moved from a project into the engine.
 - **A CRLF and an LF checkout of the same sources no longer rebuild each other's assets.** The build key hashed
   the source and header text with its line endings as read, so a project checked out with CRLF (Git
   `core.autocrlf` on Windows) and one checked out with LF disagreed about every asset: whichever had not built it

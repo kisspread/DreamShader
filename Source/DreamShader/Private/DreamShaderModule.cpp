@@ -306,9 +306,8 @@ namespace UE::DreamShader
 					FPaths::Combine(CandidateDirectory, TEXT("Packages")));
 				PluginRoot.DisplayName = Plugin->GetName();
 				PluginRoot.PluginName = Plugin->GetName();
-				// Read-only either way (bWritable stays false), but only a project plugin's products
-				// are the project's to build: an engine or marketplace plugin's mount is refused by
-				// gate 3 (DSH8090), so a failure under this root must not abort a host project's cook.
+				// Both remain read-only. Only a project plugin's compile failure is fatal to the host cook.
+				PluginRoot.bIsEnginePlugin = Plugin->GetType() == EPluginType::Engine;
 				PluginRoot.bIsProjectPlugin = IsProjectContentPlugin(*Plugin);
 				PluginRoot.bLegacy = bLegacy;
 			}
@@ -465,9 +464,7 @@ namespace UE::DreamShader
 
 	bool IsProjectContentPlugin(const IPlugin& InPlugin)
 	{
-		// The same two conditions gate 3 applies to a `Plugin.<Name>` root
-		// (DreamShaderAssetFactory.cpp: ResolveProjectContentPluginPackageRoot), asked about the
-		// plugin itself so the root list can carry the answer before a destination is ever resolved.
+		// Project ownership is independent of an engine plugin resolving its own source files.
 		if (InPlugin.GetType() != EPluginType::Project)
 		{
 			return false;

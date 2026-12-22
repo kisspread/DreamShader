@@ -189,8 +189,8 @@ Shader(Name="Materials/M_Minimal", Root="Plugin.MyPlugin")
 ```
 
 This generates `/MyPlugin/Materials/M_Minimal`, physically
-`<Project>/Plugins/MyPlugin/Content/Materials/M_Minimal.uasset`. Only **project** plugins under `<Project>/Plugins` are
-accepted; engine and marketplace plugins are refused (`DSH8090`). The full dispatch rules are on
+`<Project>/Plugins/MyPlugin/Content/Materials/M_Minimal.uasset`. A project source can target a project plugin under
+`<Project>/Plugins`. An installed engine plugin can also target its own mount. The full dispatch rules are on
 [Asset Paths](../generation/asset-paths.md).
 
 ## Engine compatibility

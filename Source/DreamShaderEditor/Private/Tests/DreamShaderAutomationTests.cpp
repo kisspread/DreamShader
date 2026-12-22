@@ -3749,11 +3749,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	"DreamShader.Sources.ProjectContentPluginScope",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-// Locks in the rule the cook's failure policy rests on. A source under an engine or marketplace plugin
-// belongs to that plugin: gate 3 refuses to generate into its mount (DSH8090), and the project may not
-// edit the file either, so a failure there must not abort a host project's cook -- those assets ship
-// with that plugin. Everything below reads the live plugin list, so the test holds in whatever project
-// it runs in.
+// Engine sources may target their own mounts without changing the cook's project ownership policy.
 bool FDreamShaderProjectContentPluginScopeTest::RunTest(const FString& Parameters)
 {
 	using namespace UE::DreamShader;
@@ -3802,6 +3798,27 @@ bool FDreamShaderProjectContentPluginScopeTest::RunTest(const FString& Parameter
 		if (!TestTrue(Discoverable, Plugin.IsValid()))
 		{
 			continue;
+		}
+
+		if (Root.bIsEnginePlugin && Plugin->CanContainContent())
+		{
+			const FString File = FPaths::Combine(Root.Directory, TEXT("Nested/Probe.dss"));
+			const FString Foreign = FPaths::Combine(FPaths::ProjectDir(), TEXT("DreamSource/Shader/Probe.dss"));
+			FTextShaderDefinition Definition;
+			UE::DreamShader::Editor::Private::ApplyDefaultRootFromSourceFile(File, Definition);
+			TestEqual(TEXT("Engine plugin defaults to its own mount"), Definition.Root, TEXT("Plugin.") + Root.PluginName);
+			for (const FString& Prefix : { Definition.Root, TEXT("Plugins/") + Root.PluginName, TEXT("/") + Root.PluginName })
+			{
+				FString Package, Object, Leaf;
+				FDreamShaderError Error;
+				const FString Target = Prefix / TEXT("Nested");
+				TestTrue(TEXT("Self mount resolves"), UE::DreamShader::Editor::Private::ResolveDreamShaderAssetDestination(
+					TEXT("Probe"), Target, Package, Object, Leaf, Error, File));
+				TestEqual(TEXT("Mount preserves subfolders"), Package, Plugin->GetMountedAssetPath() / TEXT("Nested/Probe"));
+				TestFalse(TEXT("A project source cannot claim this mount"), UE::DreamShader::Editor::Private::ResolveDreamShaderAssetDestination(
+					TEXT("Probe"), Target, Package, Object, Leaf, Error, Foreign));
+				TestEqual(TEXT("Foreign source remains rejected"), Error.Code, FString(TEXT("DSH8090")));
+			}
 		}
 
 		const FString What = FString::Printf(TEXT("Root '%s' carries the project-plugin answer."), *Root.DisplayName);

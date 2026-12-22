@@ -204,6 +204,17 @@ bool FDreamShaderSourcePathSpellingTest::RunTest(const FString& Parameters)
 	for (const UE::DreamShader::FDreamShaderSourceRoot& Root : UE::DreamShader::GetSourceShaderRoots())
 	{
 		const FString Token = Root.bIsProjectRoot ? FString(TEXT("Game")) : FString(TEXT("Plugin.")) + Root.PluginName;
+		if (Root.bIsEnginePlugin)
+		{
+			const FString File = UE::DreamShader::NormalizeSourceFilePath(Root.Directory / TEXT("Materials/M_Portable.dss"));
+			TestEqual(TEXT("Installed plugin sources keep a portable stamp"),
+				MakeProjectRelativeSourcePath(File), Token + TEXT(":Materials/M_Portable.dss"));
+			TestEqual(TEXT("Old plugin stamp follows the active plugin"),
+				ResolveStampedSourcePath(TEXT("Plugins/") + Root.PluginName + TEXT("/DShader/Materials/M_Portable.dss")), File);
+			TestEqual(TEXT("A project plugin can move into the engine"),
+				ResolveStampedSourcePath(TEXT("Project:Plugins/") + Root.PluginName + TEXT("/DreamSource/Shader/Materials/M_Portable.dss")), File);
+			TestTrue(TEXT("A token cannot escape its root"), ResolveStampedSourcePath(Token + TEXT(":../Other.dss")).IsEmpty());
+		}
 		TestEqual(FString::Printf(TEXT("'%s:' resolves under that root"), *Token),
 			ResolveStampedSourcePath(Token + TEXT(":Materials/M_Portable.dss")),
 			UE::DreamShader::NormalizeSourceFilePath(Root.Directory / TEXT("Materials/M_Portable.dss")));

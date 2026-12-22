@@ -80,7 +80,9 @@ namespace UE::DreamShader::Editor::Compiler
 
 			FString Directory = FPaths::GetPath(FPaths::ConvertRelativePathToFull(SourceFilePath));
 			FPaths::NormalizeDirectoryName(Directory);
-			FString RootDirectory = SourceRoot->Directory;
+			// Source roots use UE standard filenames (often ../../../Engine/...). Compare
+			// two absolute paths so mirrored subfolders survive on every drive.
+			FString RootDirectory = FPaths::ConvertRelativePathToFull(SourceRoot->Directory);
 			FPaths::NormalizeDirectoryName(RootDirectory);
 
 			const FString Prefix = RootDirectory + TEXT("/");
@@ -98,6 +100,7 @@ namespace UE::DreamShader::Editor::Compiler
 		FTextShaderDefinition& OutDefinition)
 	{
 		OutDefinition = FTextShaderDefinition{};
+		OutDefinition.SourceFilePath = SourceFilePath;
 
 		if (Product.bLegacyAssetPath)
 		{
@@ -144,7 +147,10 @@ namespace UE::DreamShader::Editor::Compiler
 			// the root and put every asset directly in it, which is what the first 2.0 test run did --
 			// into /Game, where no fixture's cleanup looked.
 			// Not for a legacy product: its Name= already says every folder it wants (rule L10).
-			const FString RelativeDirectory = Product.bLegacyAssetPath ? FString() : GetSourceRootRelativeDirectory(SourceFilePath);
+			// A relative @name such as Samples/Water/M_Lake already supplies the folders.
+			const bool bHasFolders = OutDefinition.Name.Contains(TEXT("/")) || OutDefinition.Name.Contains(TEXT("\\"));
+			const FString RelativeDirectory = Product.bLegacyAssetPath || bHasFolders
+				? FString() : GetSourceRootRelativeDirectory(SourceFilePath);
 			if (!RelativeDirectory.IsEmpty())
 			{
 				OutDefinition.Root = OutDefinition.Root.IsEmpty()
@@ -162,6 +168,7 @@ namespace UE::DreamShader::Editor::Compiler
 		OutDefinition = FTextShaderMaterialFunctionDefinition{};
 		OutDefinition.Name = ResolvedDefinition.Name;
 		OutDefinition.Root = ResolvedDefinition.Root;
+		OutDefinition.SourceFilePath = ResolvedDefinition.SourceFilePath;
 		OutDefinition.Settings = ResolvedDefinition.Settings;
 
 		switch (Product.Kind)
@@ -216,7 +223,8 @@ namespace UE::DreamShader::Editor::Compiler
 			OutPackageName,
 			OutObjectPath,
 			OutAssetLeafName,
-			OutError);
+			OutError,
+			SourceFilePath);
 	}
 
 	bool CreateOrReuseIRMaterial(const FTextShaderDefinition& Definition, UMaterial*& OutMaterial, FDreamShaderError& OutError)
@@ -247,7 +255,7 @@ namespace UE::DreamShader::Editor::Compiler
 		FString PackageName;
 		FString ObjectPath;
 		FString AssetName;
-		if (!Private::ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError))
+		if (!Private::ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError, Definition.SourceFilePath))
 		{
 			return false;
 		}

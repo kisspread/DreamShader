@@ -47,9 +47,10 @@ namespace UE::DreamShader::Editor::Private
 			return true;
 		}
 
-		bool ResolveProjectContentPluginPackageRoot(
+		bool ResolveContentPluginPackageRoot(
 			const FString& Root,
 			const FString& PluginName,
+			const FString& SourceFilePath,
 			FString& OutPackagePath,
 			FDreamShaderError& OutError)
 		{
@@ -59,9 +60,13 @@ namespace UE::DreamShader::Editor::Private
 				return FailWith(OutError, TEXT("DSH8089"), FString::Printf(TEXT("DreamShader Root '%s' references project plugin '%s', but no enabled plugin with that name was found."), *Root, *PluginName)); /* I18N-EXEMPT: deferred codegen or compatibility path */
 			}
 
-			const FString ProjectPluginsDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectPluginsDir());
-			if (!UE::DreamShader::IsProjectContentPlugin(*Plugin))
+			// A host may target its project plugins. An engine plugin may also target its
+			// own mount, but a project file or a sibling plugin cannot claim it by name.
+			const FDreamShaderSourceRoot* Owner = SourceFilePath.IsEmpty() ? nullptr : FindSourceRootForFile(SourceFilePath);
+			const bool bSelf = Owner && Owner->bIsEnginePlugin && Owner->PluginName == Plugin->GetName();
+			if (!bSelf && !UE::DreamShader::IsProjectContentPlugin(*Plugin))
 			{
+				const FString ProjectPluginsDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectPluginsDir());
 				return FailWith(OutError, TEXT("DSH8090"), FString::Printf(TEXT("DreamShader Root '%s' must reference a project plugin under '%s'."), *Root, *ProjectPluginsDir)); /* I18N-EXEMPT: deferred codegen or compatibility path */
 			}
 
@@ -111,6 +116,7 @@ namespace UE::DreamShader::Editor::Private
 
 		bool ResolveDreamShaderRootPackagePath(
 			const FString& Root,
+			const FString& SourceFilePath,
 			FString& OutPackagePath,
 			FDreamShaderError& OutError)
 		{
@@ -164,7 +170,7 @@ namespace UE::DreamShader::Editor::Private
 					return FailWith(OutError, TEXT("DSH8095"), FString::Printf(TEXT("DreamShader Root '%s' has an invalid plugin name."), *Root)); /* I18N-EXEMPT: deferred codegen or compatibility path */
 				}
 
-				if (!ResolveProjectContentPluginPackageRoot(Root, PluginName, OutPackagePath, OutError))
+				if (!ResolveContentPluginPackageRoot(Root, PluginName, SourceFilePath, OutPackagePath, OutError))
 				{
 					return false;
 				}
@@ -178,7 +184,7 @@ namespace UE::DreamShader::Editor::Private
 					return FailWith(OutError, TEXT("DSH8096"), FString::Printf(TEXT("DreamShader Root '%s' has an invalid plugin name."), *Root)); /* I18N-EXEMPT: deferred codegen or compatibility path */
 				}
 
-				if (!ResolveProjectContentPluginPackageRoot(Root, PluginName, OutPackagePath, OutError))
+				if (!ResolveContentPluginPackageRoot(Root, PluginName, SourceFilePath, OutPackagePath, OutError))
 				{
 					return false;
 				}
@@ -191,7 +197,19 @@ namespace UE::DreamShader::Editor::Private
 					return FailWith(OutError, TEXT("DSH8097"), FString::Printf(TEXT("DreamShader Root '%s' has an invalid package root."), *Root)); /* I18N-EXEMPT: deferred codegen or compatibility path */
 				}
 
-				OutPackagePath = TEXT("/") + RootSegment;
+				// A literal /PluginName must not bypass the engine-plugin ownership check.
+				const TSharedPtr<IPlugin> Mounted = IPluginManager::Get().FindPlugin(RootSegment);
+				if (Mounted && Mounted->GetType() == EPluginType::Engine)
+				{
+					if (!ResolveContentPluginPackageRoot(Root, RootSegment, SourceFilePath, OutPackagePath, OutError))
+					{
+						return false;
+					}
+				}
+				else
+				{
+					OutPackagePath = TEXT("/") + RootSegment;
+				}
 			}
 			else
 			{
@@ -216,6 +234,11 @@ namespace UE::DreamShader::Editor::Private
 		FTextShaderDefinition& Definition,
 		FString* OutFallbackReason)
 	{
+		Definition.SourceFilePath = SourceFilePath;
+		for (FTextShaderMaterialFunctionDefinition& Function : Definition.MaterialFunctions)
+		{
+			Function.SourceFilePath = SourceFilePath;
+		}
 		if (OutFallbackReason != nullptr)
 		{
 			OutFallbackReason->Reset();
@@ -273,7 +296,7 @@ namespace UE::DreamShader::Editor::Private
 		// compile error the author never wrote.
 		FString ResolvedPackagePath;
 		FDreamShaderError ResolveError;
-		if (!ResolveProjectContentPluginPackageRoot(InferredRoot, SourceRoot->PluginName, ResolvedPackagePath, ResolveError))
+		if (!ResolveContentPluginPackageRoot(InferredRoot, SourceRoot->PluginName, SourceFilePath, ResolvedPackagePath, ResolveError))
 		{
 			if (OutFallbackReason != nullptr)
 			{
@@ -305,7 +328,8 @@ namespace UE::DreamShader::Editor::Private
 		FString& OutPackageName,
 		FString& OutObjectPath,
 		FString& OutAssetLeafName,
-		FDreamShaderError& OutError)
+		FDreamShaderError& OutError,
+		const FString& SourceFilePath)
 	{
 		FString Normalized = AssetName;
 		Normalized.TrimStartAndEndInline();
@@ -338,7 +362,7 @@ namespace UE::DreamShader::Editor::Private
 		}
 
 		FString PackagePath;
-		if (!ResolveDreamShaderRootPackagePath(Root, PackagePath, OutError))
+		if (!ResolveDreamShaderRootPackagePath(Root, SourceFilePath, PackagePath, OutError))
 		{
 			return false;
 		}
@@ -503,7 +527,7 @@ namespace UE::DreamShader::Editor::Private
 		FString PackageName;
 		FString ObjectPath;
 		FString AssetName;
-		if (!ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError))
+		if (!ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError, Definition.SourceFilePath))
 		{
 			return false;
 		}
@@ -565,7 +589,7 @@ namespace UE::DreamShader::Editor::Private
 		FString PackageName;
 		FString ObjectPath;
 		FString AssetName;
-		if (!ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError))
+		if (!ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError, Definition.SourceFilePath))
 		{
 			return false;
 		}
@@ -623,7 +647,7 @@ namespace UE::DreamShader::Editor::Private
 		FString PackageName;
 		FString ObjectPath;
 		FString AssetName;
-		if (!ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError))
+		if (!ResolveDreamShaderAssetDestination(Definition.Name, Definition.Root, PackageName, ObjectPath, AssetName, OutError, Definition.SourceFilePath))
 		{
 			return false;
 		}
