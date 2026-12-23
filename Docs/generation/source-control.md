@@ -50,7 +50,10 @@ A generated asset carries its provenance in **package metadata**, not in an asse
 
 If a plugin has moved and a recorded path such as `Plugins/Foo/DShader/Water/M_Foam.dss`
 no longer exists, the editor looks up `Water/M_Foam.dss` under Foo's active shader root.
-The original path takes priority while it exists. Looking up the file does not resave the asset.
+The original path takes priority while it exists. The first source folder identifies the owner.
+A subfolder such as `Bar/DShader/` inside Foo's sources still belongs to Foo, even when a
+plugin called Bar is installed. If Foo is missing, the link stays unresolved. Looking up the
+file does not resave the asset.
 
 ## Listing the generated assets
 

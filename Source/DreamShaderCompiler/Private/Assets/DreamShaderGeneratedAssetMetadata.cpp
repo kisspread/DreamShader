@@ -220,27 +220,50 @@ namespace UE::DreamShader::Editor::Private
 			return Original;
 		}
 
-		// A plugin can move from a project to the engine, or from DShader to DreamSource/Shader.
-		// Only follow an exact owner and source folder to a real file inside its active root.
-		for (const FDreamShaderSourceRoot& Root : GetSourceShaderRoots())
+		// Parse the recorded owner before looking at installed plugins. Once we cross
+		// the first source root, every remaining segment belongs to the source file.
+		TArray<FString> Parts;
+		Path.ParseIntoArray(Parts, TEXT("/"), true);
+		const int32 Plugins = Parts.IndexOfByPredicate([](const FString& Part)
 		{
-			if (Root.PluginName.IsEmpty())
+			return Part.Equals(TEXT("Plugins"), ESearchCase::IgnoreCase);
+		});
+		if (Plugins == INDEX_NONE)
+		{
+			return Original;
+		}
+
+		// Category folders (for example Plugins/Marketplace/Foo) can precede the owner.
+		for (int32 Index = Plugins + 2; Index < Parts.Num(); ++Index)
+		{
+			const bool bLegacy = Parts[Index].Equals(LegacySourceDirectoryName, ESearchCase::IgnoreCase);
+			const bool bCurrent = Parts.IsValidIndex(Index + 1)
+				&& (Parts[Index] / Parts[Index + 1]).Equals(PluginSourceDirectory, ESearchCase::IgnoreCase);
+			if (!bLegacy && !bCurrent)
 			{
 				continue;
 			}
-			for (const TCHAR* Folder : { LegacySourceDirectoryName, PluginSourceDirectory })
+
+			const FString& Owner = Parts[Index - 1];
+			const int32 First = Index + (bLegacy ? 1 : 2);
+			if (!Parts.IsValidIndex(First) || Parts.Contains(TEXT("..")) || Parts.Contains(TEXT(".")))
 			{
-				const FString Marker = TEXT("/") + (Root.PluginName / Folder) + TEXT("/");
-				const int32 Start = Path.Find(Marker, ESearchCase::IgnoreCase, ESearchDir::FromEnd);
-				if (Start != INDEX_NONE)
+				return Original;
+			}
+			for (const FDreamShaderSourceRoot& Root : GetSourceShaderRoots())
+			{
+				if (Root.PluginName.Equals(Owner, ESearchCase::IgnoreCase))
 				{
-					const FString Candidate = NormalizeSourceFilePath(Root.Directory / Path.Mid(Start + Marker.Len()));
+					const FString Relative = FString::Join(MakeArrayView(Parts).RightChop(First), TEXT("/"));
+					const FString Candidate = NormalizeSourceFilePath(Root.Directory / Relative);
 					if (IsPathUnderSourceDirectory(Candidate, Root.Directory) && FPaths::FileExists(Candidate))
 					{
 						return Candidate;
 					}
+					break;
 				}
 			}
+			return Original;
 		}
 		return Original;
 	}

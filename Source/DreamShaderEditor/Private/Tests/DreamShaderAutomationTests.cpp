@@ -3681,6 +3681,27 @@ bool FDreamShaderSourceRootImportIsolationTest::RunTest(const FString& Parameter
 		TestNotEqual(TEXT("A similar name cannot claim the source"),
 			ResolveStampedSourcePath(TEXT("Plugins/OtherDreamShader/DShader/") + RelativeProbeName), PluginProbePath);
 		TestFalse(TEXT("An executable-relative path is not a portable stamp"), IsPortableSourceStamp(TEXT("../../../Old.dss")));
+		// A source folder below a missing owner's root must never become the owner.
+		for (const FString& Prefix : { FString(TEXT("Plugins/MissingOwner/DShader/")),
+			FString(TEXT("Plugins/MissingOwner/DreamSource/Shader/")) })
+		{
+			const FString Nested = Prefix + TEXT("DreamShader/DShader/") + RelativeProbeName;
+			TestEqual(TEXT("An inner plugin-looking folder leaves an unknown owner unresolved"),
+				ResolveStampedSourcePath(Nested), UE::DreamShader::NormalizeSourceFilePath(FPaths::ProjectDir() / Nested));
+		}
+		const FString SameOwnerNested = TEXT("Plugins/DreamShader/DShader/DreamShader/DShader/") + RelativeProbeName;
+		TestNotEqual(TEXT("A repeated owner segment cannot discard the beginning of the subpath"),
+			ResolveStampedSourcePath(SameOwnerNested), PluginProbePath);
+
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(OldInstall), true);
+		if (TestTrue(TEXT("Create an original alongside the relocated file"),
+			FFileHelper::SaveStringToFile(Probe, *OldInstall, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)))
+		{
+			TestEqual(TEXT("The existing original takes precedence"),
+				ResolveStampedSourcePath(OldInstall), UE::DreamShader::NormalizeSourceFilePath(OldInstall));
+			IFileManager::Get().Delete(*OldInstall);
+		}
+
 
 		// The project probe's path *relative to the project root*, which is exactly the specifier a
 		// plugin file would have to write if roots fell back to one another.
