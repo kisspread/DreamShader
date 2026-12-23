@@ -33,7 +33,7 @@ package path: empty (`A//B`), `.` or `..`, or a character the engine refuses in 
 DreamShader Root '%s' references project plugin '%s', but no enabled plugin with that name was found.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:59`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:60`
 <!-- generated:end DSH8089 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -54,7 +54,7 @@ enabled for this project.
 DreamShader Root '%s' must reference a project plugin under '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:65`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:70`
 <!-- generated:end DSH8090 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -82,7 +82,7 @@ assets, and they are what gets packaged. See
 DreamShader Root '%s' references project plugin '%s', but the plugin is not enabled.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:70`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:75`
 <!-- generated:end DSH8091 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -102,7 +102,7 @@ object path). The plugin exists and is disabled, so its content path is not moun
 DreamShader Root '%s' references project plugin '%s', but the plugin cannot contain content.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:75`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:80`
 <!-- generated:end DSH8092 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -122,7 +122,7 @@ object path). The plugin is enabled and its descriptor says `CanContainContent: 
 DreamShader Root '%s' references project plugin '%s', but its Content directory does not exist: '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:81`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:86`
 <!-- generated:end DSH8093 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -142,7 +142,7 @@ object path). The plugin can hold content, and its `Content` directory is not on
 DreamShader Root '%s' references project plugin '%s', but the plugin content is not mounted.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:87`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:92`
 <!-- generated:end DSH8094 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -163,7 +163,7 @@ plugin that was enabled or created while the editor was running.
 DreamShader Root '%s' has an invalid plugin name.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:164`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:170`
 <!-- generated:end DSH8095 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -183,7 +183,7 @@ object path). The plugin part of this root is empty or not a name (`Plugin.` wit
 DreamShader Root '%s' has an invalid plugin name.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:178`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:184`
 <!-- generated:end DSH8096 -->
 
 **Cause.** Same as DSH8095, for the `Plugins.<Name>` spelling of the root.
@@ -201,7 +201,7 @@ DreamShader Root '%s' has an invalid plugin name.
 DreamShader Root '%s' has an invalid package root.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:191`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:197`
 <!-- generated:end DSH8097 -->
 
 **Cause.** A source says where its asset goes with a root: `Game`, `Engine`, or `Plugin.<Name>` (in
@@ -221,7 +221,7 @@ object path). This root is none of those, or resolves to a package root the engi
 DreamShader asset name must resolve to a non-empty asset path.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:324`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:348`
 <!-- generated:end DSH8098 -->
 
 **Cause.** The declared asset name is empty once trimmed.
@@ -239,7 +239,7 @@ DreamShader asset name must resolve to a non-empty asset path.
 DreamShader asset name must resolve to a non-empty asset path.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:331`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:355`
 <!-- generated:end DSH8099 -->
 
 **Cause.** The declared asset name consists of separators only (`/`), so no asset name is left.
@@ -257,7 +257,7 @@ DreamShader asset name must resolve to a non-empty asset path.
 DreamShader asset name '%s' produced an invalid asset name.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:337`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:361`
 <!-- generated:end DSH8100 -->
 
 **Cause.** The last segment of the declared asset name is not a valid object name (it contains a
@@ -276,7 +276,7 @@ character such as `.`, `:` or a space the engine refuses).
 Asset '%s' is open in an asset editor, so it was NOT rebuilt. An open editor works on its own copy of the asset and writes that copy back when you press Apply or Save, 
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:422`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:446`
 <!-- generated:end DSH8101 -->
 
 **Cause.** The asset is open in an asset editor. An open editor works on a copy of the asset and
@@ -296,7 +296,7 @@ changes may also have diverged from the source.
 Asset '%s' already exists and is not a Material.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:516`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:540`
 <!-- generated:end DSH8102 -->
 
 **Cause.** A package already sits where the material would go, and the object in it is not a
@@ -315,7 +315,7 @@ UMaterial.
 Asset '%s' already exists and was not generated by DreamShader. Rename your shader or move/delete the existing asset before regenerating.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:525`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:549`
 <!-- generated:end DSH8103 -->
 
 **Cause.** A material already sits at the target path and carries no DreamShader provenance, so it
@@ -335,7 +335,7 @@ first.
 Failed to create package '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:534`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:558`
 <!-- generated:end DSH8104 -->
 
 **Cause.** `CreatePackage` failed for the material's package -- an invalid long package name, or the
@@ -354,7 +354,7 @@ engine refusing the mount point.
 Failed to create material '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:550`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:574`
 <!-- generated:end DSH8105 -->
 
 **Cause.** The UMaterial object could not be created in its package.
@@ -373,7 +373,7 @@ usual cause); fix up redirectors in that folder.
 Asset '%s' already exists and is not a DreamShader instance material. Delete it (or remove Backend="Instance") before switching backends.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:578`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:602`
 <!-- generated:end DSH8106 -->
 
 **Cause.** `Backend = ThinCustom` builds a DreamShader instance material, and the asset at that path
@@ -392,7 +392,7 @@ is of another class (a plain material from an earlier Graph build, usually).
 Asset '%s' already exists and was not generated by DreamShader. Rename your shader or move/delete the existing asset before regenerating.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:588`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:612`
 <!-- generated:end DSH8107 -->
 
 **Cause.** Same as DSH8103, for a ThinCustom instance: the existing asset was not generated by
@@ -411,7 +411,7 @@ DreamShader.
 Failed to create package '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:598`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:622`
 <!-- generated:end DSH8108 -->
 
 **Cause.** `CreatePackage` failed for a ThinCustom instance's package.
@@ -429,7 +429,7 @@ Failed to create package '%s'.
 Failed to create instance material '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:610`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:634`
 <!-- generated:end DSH8109 -->
 
 **Cause.** The ThinCustom instance material object could not be created.
@@ -447,7 +447,7 @@ Failed to create instance material '%s'.
 Asset '%s' already exists as '%s', but %s generation requires '%s'. Delete or move the existing asset and regenerate it.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:649`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:673`
 <!-- generated:end DSH8110 -->
 
 **Cause.** A function asset exists at the target path with another class than the source builds: a
@@ -468,7 +468,7 @@ so prefer a new name when the old asset is in use.
 Asset '%s' already exists and is not a MaterialFunction asset.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:655`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:679`
 <!-- generated:end DSH8111 -->
 
 **Cause.** A package already sits where the function would go, and the object in it is no material
@@ -487,7 +487,7 @@ function at all.
 Asset '%s' already exists and was not generated by DreamShader. Rename your function or move/delete the existing asset before regenerating.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:662`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:686`
 <!-- generated:end DSH8112 -->
 
 **Cause.** A material function already sits at the target path and was not generated by DreamShader.
@@ -506,7 +506,7 @@ first.
 Failed to create package '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:671`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:695`
 <!-- generated:end DSH8113 -->
 
 **Cause.** `CreatePackage` failed for a function's package.
@@ -524,7 +524,7 @@ Failed to create package '%s'.
 Failed to create material function '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:684`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderAssetFactory.cpp:708`
 <!-- generated:end DSH8114 -->
 
 **Cause.** The material function object could not be created.
@@ -542,7 +542,7 @@ Failed to create material function '%s'.
 Asset '%s' was edited by hand since DreamShader generated it from '%s', so it was NOT rebuilt (rebuilding would destroy those edits). %s
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderGeneratedAssetMetadata.cpp:600`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderGeneratedAssetMetadata.cpp:649`
 <!-- generated:end DSH8115 -->
 
 **Cause.** the asset no longer matches the output digest stamped at its last generation -- somebody edited it by hand, and a rebuild would destroy that work
@@ -562,7 +562,7 @@ Asset '%s' was edited by hand since DreamShader generated it from '%s', so it wa
 Generated DreamShader asset '%s' could not be saved.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderGeneratedAssetMetadata.cpp:682`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderGeneratedAssetMetadata.cpp:731`
 <!-- generated:end DSH8116 -->
 
 **Cause.** A generated asset could not be written to disk: the `.uasset` is read-only or checked in,
@@ -582,7 +582,7 @@ exists in memory only.
 Generated DreamShader asset packages could not be saved.%s
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderGeneratedAssetMetadata.cpp:715`
+**Raised by** `Source/DreamShaderCompiler/Private/Assets/DreamShaderGeneratedAssetMetadata.cpp:764`
 <!-- generated:end DSH8117 -->
 
 **Cause.** Saving the batch of generated packages failed; the list after the message names each
@@ -940,7 +940,7 @@ rebuilding '%s' from '%s' dropped %d parameter override(s) the rebuilt material 
 '{0}' does not resolve to a valid asset path. {1}
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIREmitter.cpp:1322`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1370`
+**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIREmitter.cpp:1322`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1217`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1390`
 <!-- generated:end DSH8200 -->
 
 **Cause.** The product's asset name, or the `/// @name /Game/...` path override, does not resolve
@@ -1591,7 +1591,7 @@ after the failure still trigger the usual divergence protection.
 Cannot create a ThinCustom base material without an instance.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:310`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:331`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:357`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIREmitter.cpp:676`
+**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:313`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:334`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:360`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIREmitter.cpp:676`
 <!-- generated:end DSH8230 -->
 
 **Cause.** The hidden base `UMaterial` a ThinCustom instance parents to could not be created as a
@@ -1732,7 +1732,7 @@ the reason (DSH8241, DSH8242 or DSH8253 in words).
 Asset '%s' already exists as a '%s'; a .dsi builds a plain MaterialInstanceConstant. Rename the instance file or move the existing asset.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:265`
+**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:268`
 <!-- generated:end DSH8241 -->
 
 **Cause.** An asset of another class already sits where the `.dsi` would build its instance -- a
@@ -1751,7 +1751,7 @@ material, or a ThinCustom instance of a `.dss` with the same name.
 Asset '%s' already exists and was not generated by DreamShader. Rename the instance file or move/delete the existing asset before building it.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:274`
+**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:277`
 <!-- generated:end DSH8242 -->
 
 **Cause.** A material instance already sits at the target path and was not generated by DreamShader.
@@ -1973,7 +1973,7 @@ asset a texture-like override names does not load or is of the wrong class.
 Failed to create package '%s'.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:286`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:293`
+**Raised by** `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:289`, `Source/DreamShaderCompiler/Private/Emitter/DreamShaderIRAssets.cpp:296`
 <!-- generated:end DSH8253 -->
 
 **Cause.** The instance's package, or the `UMaterialInstanceConstant` in it, could not be created:
@@ -2240,7 +2240,7 @@ follows.
 '{0}' was left alone: '{1}' marks it NoGeneration, and only a compile that names the file builds it.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1219`
+**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1239`
 <!-- generated:end DSH8277 -->
 
 **Cause.** Not a problem: a compile that did not name the source left a [NoGeneration](../generation/no-generation.md) asset as it is on disk, even if the source has changed since it was built. Its result line says `Skipped`.
@@ -2255,10 +2255,10 @@ follows.
 **Message**
 
 ```
-'{0}' has never been built: '{1}' marks it NoGeneration, so only a compile that names the file builds it, and none has. Compile '{1}' by name once: Compile in the Material Content Browser, or `compile -Source`.
+Missing installed plugin asset '{0}'. Compile '{1}' by name to build it.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1227`
+**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1232`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1247`
 <!-- generated:end DSH8278 -->
 
 **Cause.** A [NoGeneration](../generation/no-generation.md) asset has never been built: only a compile that names its source builds it, and none has. Nothing was written for it; whatever uses it fails until it exists ([`DSH8279`](#dsh8279)).
@@ -2276,7 +2276,7 @@ follows.
 The parent '{0}' comes from '{1}', which marks it NoGeneration, and it has never been built, so there is nothing to build this instance against. Compile '{1}' by name once: Compile in the Material Content Browser, or `compile -Source`.
 ```
 
-**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1249`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:578`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderPipelineReferences.cpp:473`
+**Raised by** `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:1269`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderCompilePipeline.cpp:578`, `Source/DreamShaderCompiler/Private/Pipeline/DreamShaderPipelineReferences.cpp:473`
 <!-- generated:end DSH8279 -->
 
 **Cause.** Something needs an asset a [NoGeneration](../generation/no-generation.md) source builds, and the asset does not exist: an export of the same file calls it, a `.dsi` names it as its `Parent`, a `.dsp` pass names it as its `Material`, or a `.dss` reads the buffers of the pipeline. A NoGeneration source is never compiled first on anyone's behalf.

@@ -6176,7 +6176,7 @@
       "code": "DSH8278",
       "severity": "warning",
       "stage": "Asset generation and saving",
-      "title": "'{0}' has never been built: '{1}' marks it NoGeneration, so only a compile that names the file builds it, and none has. Compile '{1}' by name once: Compile in the Material Content Browser, or `compile -Source`.",
+      "title": "Missing installed plugin asset '{0}'. Compile '{1}' by name to build it.",
       "meaning": "A [NoGeneration](../generation/no-generation.md) asset has never been built: only a compile that names its source builds it, and none has. Nothing was written for it; whatever uses it fails until it exists ([`DSH8279`](#dsh8279)).",
       "fix": "Compile the source by name once: *Compile* in the Material Content Browser, or `compile -Source`. For a file that is never meant to be built automatically, `#pragma disable_warning(DSH8278)` silences this.",
       "doc": "https://shader.toolchain.64hz.cn/en/docs/plugin/diagnostics/dsh8xxx/#dsh8278"

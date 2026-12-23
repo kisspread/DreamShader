@@ -209,10 +209,32 @@ bool FDreamShaderSourcePathSpellingTest::RunTest(const FString& Parameters)
 			const FString File = UE::DreamShader::NormalizeSourceFilePath(Root.Directory / TEXT("Materials/M_Portable.dss"));
 			TestEqual(TEXT("Installed plugin sources keep a portable stamp"),
 				MakeProjectRelativeSourcePath(File), Token + TEXT(":Materials/M_Portable.dss"));
-			TestEqual(TEXT("Old plugin stamp follows the active plugin"),
-				ResolveStampedSourcePath(TEXT("Plugins/") + Root.PluginName + TEXT("/DShader/Materials/M_Portable.dss")), File);
-			TestEqual(TEXT("A project plugin can move into the engine"),
-				ResolveStampedSourcePath(TEXT("Project:Plugins/") + Root.PluginName + TEXT("/DreamSource/Shader/Materials/M_Portable.dss")), File);
+			// A legacy path only follows a plugin when the destination actually exists.
+			const FString Prefix = TEXT("Plugins/") + Root.PluginName;
+			const FString Missing = Prefix + TEXT("/DShader/") + Id + TEXT(".dss");
+			TestEqual(TEXT("Missing source keeps its unresolved path"), ResolveStampedSourcePath(Missing),
+				UE::DreamShader::NormalizeSourceFilePath(FPaths::ProjectDir() / Missing));
+
+			TArray<FString> Files;
+			IFileManager::Get().FindFilesRecursive(Files, *Root.Directory, TEXT("*.ds*"), true, false);
+			for (const FString& Found : Files)
+			{
+				if (!UE::DreamShader::IsDreamShaderSourceFile(Found))
+				{
+					continue;
+				}
+				const FString Target = UE::DreamShader::NormalizeSourceFilePath(Found);
+				FString Relative = FPaths::ConvertRelativePathToFull(Found);
+				if (!TestTrue(TEXT("Source is relative to its own root"),
+					FPaths::MakePathRelativeTo(Relative, *(FPaths::ConvertRelativePathToFull(Root.Directory) + TEXT("/")))))
+				{
+					continue;
+				}
+				TestEqual(*FString::Printf(TEXT("Old plugin stamp follows %s"), *Target),
+					ResolveStampedSourcePath(Prefix / TEXT("DShader") / Relative), Target);
+				TestEqual(*FString::Printf(TEXT("A project plugin can move into the engine: %s"), *Target),
+					ResolveStampedSourcePath(TEXT("Project:") + (Prefix / TEXT("DreamSource/Shader") / Relative)), Target);
+			}
 			TestTrue(TEXT("A token cannot escape its root"), ResolveStampedSourcePath(Token + TEXT(":../Other.dss")).IsEmpty());
 		}
 		TestEqual(FString::Printf(TEXT("'%s:' resolves under that root"), *Token),

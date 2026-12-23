@@ -699,7 +699,7 @@ the 1.x generator to the codes that replaced them, and lists the few messages th
 | [DSH8275](DSH8xxx.md#dsh8275) | error | '{0}' is generated a second time here; the line {1} already generates it from another function. |
 | [DSH8276](DSH8xxx.md#dsh8276) | warning | '{0}' is not a key of '#pragma generate', and was ignored; it takes Functions, Library and Desc. |
 | [DSH8277](DSH8xxx.md#dsh8277) | info | '{0}' was left alone: '{1}' marks it NoGeneration, and only a compile that names the file builds it. |
-| [DSH8278](DSH8xxx.md#dsh8278) | warning | '{0}' has never been built: '{1}' marks it NoGeneration, so only a compile that names the file builds it, a... |
+| [DSH8278](DSH8xxx.md#dsh8278) | warning | Missing installed plugin asset '{0}'. Compile '{1}' by name to build it. |
 | [DSH8279](DSH8xxx.md#dsh8279) | error | The parent '{0}' comes from '{1}', which marks it NoGeneration, and it has never been built, so there is no... |
 | [DSH8280](DSH8xxx.md#dsh8280) | error | Cannot build '{0}' from '{1}' because it belongs to the existing source '{2}'. Choose a different asset path. |
 | [DSH8281](DSH8xxx.md#dsh8281) | error | Two exports in '{0}' resolve to '{1}'. Give each export a different asset path. |

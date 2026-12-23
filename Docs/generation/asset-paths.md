@@ -217,7 +217,7 @@ slash, a forced leading slash. If that degenerates to empty or `/`, `/<PluginNam
 > [!NOTE]
 > An installed plugin can name its own mount using `Plugin.Foo`, `Plugin/Foo` or `/Foo`.
 > A file under `Foo/DreamSource/Shader/Sky/M_Clear.dss` defaults to `/Foo/Sky/M_Clear`.
-> A relative `@name` with folders supplies the complete path under the mount.
+> The source folder is added only if the relative name does not already start with that folder.
 > Project and sibling plugin files cannot claim that mount. Startup, bulk builds and cook reuse
 > shipped products. To regenerate a plugin asset deliberately, compile its source by name.
 > Older `Plugins/Foo/DShader/…` metadata follows the active source root after migration.
