@@ -72,6 +72,22 @@ A 2.0 source mirrors its folder below the source root. For example, `FX/Water.ds
 the complete source folder produces `/Game/FX/M_Lake` with a single `FX` segment.
 An absolute `/// @name /Game/Other/M_Lake` still overrides the destination.
 
+#### Migrating previously mirrored paths
+
+A change to the destination does not move a saved package or change existing references.
+If a level still uses `/Game/FX/FX/M_Lake`, back up your work and check the destination
+`/Game/FX/M_Lake` in the Content Browser and the sources that export it before compiling.
+
+- If another live source owns the destination, give one export a distinct absolute
+  `@name`. To keep the old package, use `/// @name /Game/FX/FX/M_Lake`.
+  [DSH8340](../diagnostics/DSH8xxx.md#dsh8340) reports both sources, even on a forced build.
+- If the destination is free, move the existing material in the Content Browser to keep its
+  referencers, then rebuild from the intended source. If both packages exist, verify their
+  contents and owners before replacing references with the intended material.
+- Save affected levels and assets. Check the old package in Reference Viewer, fix up
+  redirectors, then reopen the levels and confirm they point to the intended material.
+  Remove the old package only after checking for remaining referencers and soft paths.
+
 #### The plugin source root default
 
 The table above is the **project root's** answer. A source file that lives under a plugin source

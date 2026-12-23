@@ -3780,6 +3780,69 @@ bool FDreamShaderSourceFolderTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_CUSTOM_SIMPLE_AUTOMATION_TEST(
+	FDreamShaderConflictingOwnersTest,
+	UE::DreamShader::Editor::Private::Tests::FDreamShaderCompile2CorpusTestBase,
+	"DreamShader.Sources.ConflictingOwners",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FDreamShaderConflictingOwnersTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::DreamShader::Editor::Private;
+	using namespace UE::DreamShader::Editor::Private::Tests;
+	FScopedDreamShaderGraphBackendPin BackendPin;
+	AddExpectedAutomationCleanupWarnings(*this);
+
+	for (const bool bExplicitFirst : { false, true })
+	{
+		FDreamShaderCompile2Fixture Fixture(bExplicitFirst ? TEXT("ExplicitFirst") : TEXT("ImplicitFirst"), TEXT("Automation"));
+		AddExpectedError(Fixture.GetPackagePath(), EAutomationExpectedErrorFlags::Contains, -1);
+		const FString Name = TEXT("M_Water");
+		const FString ObjectPath = Fixture.MakeObjectPath(Name);
+		Fixture.TrackObjectPath(ObjectPath);
+		AddExpectedNewAssetProbeWarnings(*this, ObjectPath);
+
+		FString A, B, Message;
+		const FString Header = TEXT("#pragma material(Backend = Graph, ShadingModel = Unlit)\n");
+		const FString Red = Header + TEXT("export void M_Water(inout material m) { m.EmissiveColor = float3(1, 0, 0); }\n");
+		const FString Blue = Header + TEXT("/// @name ") + Fixture.MakeLegacyAssetName(Name)
+			+ TEXT("\nexport void M_Blue(inout material m) { m.EmissiveColor = float3(0, 0, 1); }\n");
+		if (!Fixture.WriteSiblingSource(*this, TEXT("A.dss"), Red, A)
+			|| !Fixture.WriteSiblingSource(*this, TEXT("B.dss"), Blue, B))
+		{
+			return false;
+		}
+		const FString& First = bExplicitFirst ? B : A;
+		const FString& Second = bExplicitFirst ? A : B;
+		if (!TestTrue(TEXT("First source builds"), CompileDreamShaderTestAssets(First, Message, true)))
+		{
+			AddError(Message);
+			return false;
+		}
+		UMaterial* Asset = LoadObject<UMaterial>(nullptr, *ObjectPath);
+		if (!TestNotNull(TEXT("First source owns the Graph material"), Asset))
+		{
+			return false;
+		}
+		const FString Filename = FPackageName::LongPackageNameToFilename(
+			FPackageName::ObjectPathToPackageName(ObjectPath), FPackageName::GetAssetPackageExtension());
+		TArray<uint8> Before, After;
+		TestTrue(TEXT("Read original package"), FFileHelper::LoadFileToArray(Before, *Filename));
+		const FString Stamp = GetGeneratedAssetSourceFile(Asset);
+		const FString Hash = GetGeneratedAssetSourceHash(Asset);
+		TestFalse(TEXT("Force cannot replace another live source"), CompileDreamShaderTestAssets(Second, Message, true));
+		TestTrue(TEXT("Conflict names both sources"), Message.Contains(TEXT("A.dss")) && Message.Contains(TEXT("B.dss")));
+		TestEqual(TEXT("Original stamp survives"), GetGeneratedAssetSourceFile(Asset), Stamp);
+		TestEqual(TEXT("Original hash survives"), GetGeneratedAssetSourceHash(Asset), Hash);
+		TestTrue(TEXT("Package bytes unchanged"), FFileHelper::LoadFileToArray(After, *Filename) && Before == After);
+		TestTrue(TEXT("Owner can still rebuild"), CompileDreamShaderTestAssets(First, Message, true));
+		TestTrue(TEXT("Move the original out of the way"), IFileManager::Get().Delete(*First));
+		TestTrue(TEXT("A moved source can be replaced"), CompileDreamShaderTestAssets(Second, Message, true));
+		TestEqual(TEXT("New stamp"), GetGeneratedAssetSourceFile(Asset), MakeProjectRelativeSourcePath(Second));
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FDreamShaderProjectContentPluginScopeTest,
 	"DreamShader.Sources.ProjectContentPluginScope",

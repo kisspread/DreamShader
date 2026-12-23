@@ -51,6 +51,7 @@
 #include "MaterialTypes.h"
 #endif
 #include "Misc/PackageName.h"
+#include "Misc/Paths.h"
 #include "SparseVolumeTexture/SparseVolumeTexture.h"
 #include "VT/RuntimeVirtualTexture.h"
 #if DREAMSHADER_UE_VERSION_AT_LEAST(5, 6)
@@ -367,6 +368,22 @@ namespace UE::DreamShader::Editor::Compiler
 					FText::FromString(Asset->GetPathName())));
 				bOutSkip = true;
 				return true;
+			}
+
+			// A generation stamp does not grant every source ownership. Check before a
+			// hash skip or graph edit, including forced builds. A moved file can hand off
+			// its package once the recorded source no longer exists.
+			const FString Stamp = Private::GetGeneratedAssetSourceFile(Asset);
+			if (!Stamp.IsEmpty() && !Stamp.Equals(Private::MakeProjectRelativeSourcePath(Context.SourceFilePath), ESearchCase::IgnoreCase))
+			{
+				const FString Owner = Private::ResolveStampedSourcePath(Stamp);
+				if (!Owner.IsEmpty() && !FPaths::IsSamePath(Owner, Context.SourceFilePath) && FPaths::FileExists(Owner))
+				{
+					Diagnostics.Error(TEXT("DSH8340"), SpanOf(Product.Source), FText::Format(
+						LOCTEXT("SourceCollision", "Cannot build '{0}' from '{1}'. Its source '{2}' still exists. Choose a different asset path or move the original source first."),
+						FText::FromString(Asset->GetPathName()), FText::FromString(Context.SourceFilePath), FText::FromString(Owner)));
+					return false;
+				}
 			}
 
 			bool bDivergenceChecked = false;

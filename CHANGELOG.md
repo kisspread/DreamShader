@@ -15,6 +15,7 @@
   a hand-edited persisted asset is still refused before the current-source skip.
 - Assets keep their source folders when Unreal reports the source root as an engine-relative path.
   A relative `@name` that already starts with that folder includes it only once.
+  DSH8340 prevents a second live source from overwriting an existing generated asset.
 - **Large projects open faster.** The editor now checks material sources once at startup. Sorting and
   compilation share one file index per batch, and the bridge publishes the combined diagnostics when
   the batch finishes. Saves and explicit compile requests still check for new and changed source files.

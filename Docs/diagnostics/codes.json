@@ -6614,6 +6614,15 @@
       "doc": "https://shader.toolchain.64hz.cn/en/docs/plugin/diagnostics/dsh8xxx/#dsh8339"
     },
     {
+      "code": "DSH8340",
+      "severity": "error",
+      "stage": "Asset generation and saving",
+      "title": "Cannot build '{0}' from '{1}'. Its source '{2}' still exists. Choose a different asset path or move the original source first.",
+      "meaning": "Two live sources resolve to one asset. The existing package records a different source file that still exists. A forced build would overwrite its graph and source stamp.",
+      "fix": "Check the two source paths in the error. Give one export a distinct absolute `@name` or move the old source before compiling its replacement. Check existing references before moving an asset. See [Migrating previously mirrored paths](../generation/asset-paths.md#migrating-previously-mirrored-paths).",
+      "doc": "https://shader.toolchain.64hz.cn/en/docs/plugin/diagnostics/dsh8xxx/#dsh8340"
+    },
+    {
       "code": "DSH9001",
       "severity": "error",
       "stage": "Tools, sync and internal invariants",

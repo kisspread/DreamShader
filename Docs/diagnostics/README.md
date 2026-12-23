@@ -748,6 +748,7 @@ the 1.x generator to the codes that replaced them, and lists the few messages th
 | [DSH8337](DSH8xxx.md#dsh8337) | warning | {0} slot {1} ({2}, pass '{3}') names snapshot files that are not on disk, so it is now reserved and compile... |
 | [DSH8338](DSH8xxx.md#dsh8338) | error | HLSL slots need Unreal Engine 5.8 or later; this engine has no Custom Pass runtime to pre-check them for. |
 | [DSH8339](DSH8xxx.md#dsh8339) | info | '{0}' has no HLSL pass, so there is no slot to pre-check; its materials are checked by the sources that bui... |
+| [DSH8340](DSH8xxx.md#dsh8340) | error | Cannot build '{0}' from '{1}'. Its source '{2}' still exists. Choose a different asset path or move the ori... |
 | [DSH9001](DSH9xxx.md#dsh9001) | error | DSH9001: '{0}' uses conditional compilation, and VirtualFunction sync rewrites a source in place at byte of... |
 | [DSH9011](DSH9xxx.md#dsh9011) | warning | Compiling shaders for '%s' took %.0f seconds. A stall of this length is almost always a Custom node whose l... |
 | [DSH9012](DSH9xxx.md#dsh9012) | warning | '%s' loops on the input '%s' and samples with '%s', which takes its mip level from screen-space derivatives... |
