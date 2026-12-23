@@ -80,8 +80,8 @@ namespace UE::DreamShader::Editor::Compiler
 
 			FString Directory = FPaths::GetPath(FPaths::ConvertRelativePathToFull(SourceFilePath));
 			FPaths::NormalizeDirectoryName(Directory);
-			// Source roots use UE standard filenames (often ../../../Engine/...). Compare
-			// two absolute paths so mirrored subfolders survive on every drive.
+			// Unreal can return a standard filename relative to the engine binaries.
+			// Compare it in the same form as the source directory above.
 			FString RootDirectory = FPaths::ConvertRelativePathToFull(SourceRoot->Directory);
 			FPaths::NormalizeDirectoryName(RootDirectory);
 
@@ -147,11 +147,11 @@ namespace UE::DreamShader::Editor::Compiler
 			// the root and put every asset directly in it, which is what the first 2.0 test run did --
 			// into /Game, where no fixture's cleanup looked.
 			// Not for a legacy product: its Name= already says every folder it wants (rule L10).
-			// A relative @name such as Samples/Water/M_Lake already supplies the folders.
-			const bool bHasFolders = OutDefinition.Name.Contains(TEXT("/")) || OutDefinition.Name.Contains(TEXT("\\"));
-			const FString RelativeDirectory = Product.bLegacyAssetPath || bHasFolders
-				? FString() : GetSourceRootRelativeDirectory(SourceFilePath);
-			if (!RelativeDirectory.IsEmpty())
+			const FString RelativeDirectory = Product.bLegacyAssetPath ? FString() : GetSourceRootRelativeDirectory(SourceFilePath);
+			// A relative @name may already start with the complete source folder.
+			// Match a whole segment so FX does not also match FXExtra.
+			if (!RelativeDirectory.IsEmpty()
+				&& !OutDefinition.Name.Replace(TEXT("\\"), TEXT("/")).StartsWith(RelativeDirectory + TEXT("/"), ESearchCase::IgnoreCase))
 			{
 				OutDefinition.Root = OutDefinition.Root.IsEmpty()
 					? FString::Printf(TEXT("Game/%s"), *RelativeDirectory) /* I18N-EXEMPT: package path, not display text */
